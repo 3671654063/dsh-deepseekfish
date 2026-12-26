@@ -127,6 +127,8 @@ window.__ModuleLoader__.load({
       glassTint: 26,
       glassWidth: 0,
       glassColor: '',
+      selectOpenMs: 200,
+      selectCloseMs: 200,
       useCustomFish: false,
     }
 
@@ -145,6 +147,8 @@ window.__ModuleLoader__.load({
       glassBlur: [0, 40],
       glassTint: [0, 60],
       glassWidth: [0, 100],
+      selectOpenMs: [80, 900],
+      selectCloseMs: [80, 900],
     }
 
     function sanitizeSettings(raw) {
@@ -204,6 +208,31 @@ window.__ModuleLoader__.load({
         try { localStorage.setItem(KEY + 'settings', JSON.stringify(settingsStore.value)) } catch { /* 隐私模式 */ }
         notify(settingsStore.listeners)
       },
+    }
+
+    /* =============================== 弹窗状态 ============================= */
+
+    const uiStore = {
+      value: { open: false, tab: 'general', preview: false, previewRow: null },
+      listeners: new Set(),
+      subscribe(listener) {
+        uiStore.listeners.add(listener)
+        return () => { uiStore.listeners.delete(listener) }
+      },
+      get() {
+        return uiStore.value
+      },
+      patch(patch) {
+        const next = { ...uiStore.value, ...patch }
+        const changed = Object.keys(next).some((key) => next[key] !== uiStore.value[key])
+        if (!changed) return
+        uiStore.value = next
+        notify(uiStore.listeners)
+      },
+      show() { uiStore.patch({ open: true }) },
+      hide() { uiStore.patch({ open: false, preview: false, previewRow: null }) },
+      setTab(tab) { uiStore.patch({ tab }) },
+      setPreview(preview, row = null) { uiStore.patch({ preview, previewRow: preview ? row : null }) },
     }
 
     /* =============================== 连续喂食 ============================= */
@@ -979,6 +1008,13 @@ window.__ModuleLoader__.load({
       return useSyncExternalStore(streakStore.subscribe, streakStore.get)
     }
 
+    /** 滑杆所在行的标记；拖动时用 React 状态统一驱动预览态，避免“先删行标记、再等重渲染”那一帧闪烁。 */
+    const RowKeyContext = React.createContext(null)
+
+    function useUi() {
+      return useSyncExternalStore(uiStore.subscribe, uiStore.get)
+    }
+
     function WhaleIcon(props) {
       return h('svg', {
         className: props.className,
@@ -1086,6 +1122,7 @@ window.__ModuleLoader__.load({
       }, [hero])
 
       const layerRef = useRef(null)
+      const glassRef = useRef(null)
       useEffect(() => {
         if (!visible || layerRef.current === null) return
         if (settings.glassColor !== '') {
@@ -1101,38 +1138,86 @@ window.__ModuleLoader__.load({
         const luminance = match === null ? 0 : (0.2126 * Number(match[1]) + 0.7152 * Number(match[2]) + 0.0722 * Number(match[3])) / 255
         layerRef.current.style.setProperty('--dsf-glass-ink', luminance > 0.5 ? '#0b0e13' : '#f6f7f9')
       }, [visible, settings.glassColor])
+      // 玻璃板：逐帧按聊天页“正文列”和滚动区实测位置来放，不再按固定宽度硬画。
+      // 正文列会被右侧面板（--dsh-chat-end-inset）、滚动条宽度、用户自定义正文宽度影响，
+      // 所以每次都用 getBoundingClientRect 算中心与可用空间，窗口/面板怎么变都能对齐。
       useEffect(() => {
         if (!visible || hero || settings.glass !== true) return
         const layer = layerRef.current
+        const glass = glassRef.current
         const canvas = canvasRef.current
-        if (layer === null || canvas === null) return
-        const body = canvas.parentElement
+        if (layer === null || glass === null || canvas === null) return
+        let body = canvas.parentElement
+        while (body !== null && body.getAttribute('data-conversation-content') === null && body.getBoundingClientRect().height <= 0) {
+          body = body.parentElement
+        }
         if (body === null) return
+        let frame = 0
+        let lastLayout = ''
+        let lastBottom = -1
         const measure = () => {
+          const current = settingsStore.value
           const bodyRect = body.getBoundingClientRect()
-          let top = bodyRect.bottom
-          const cards = body.querySelectorAll('[data-composer-card]')
-          cards.forEach((card) => {
+          if (bodyRect.width <= 0 || bodyRect.height <= 0) return
+          const scroll = body.querySelector('[data-conversation-scroll]')
+          const scrollRect = scroll === null ? bodyRect : scroll.getBoundingClientRect()
+          const scrollStyle = getComputedStyle(scroll === null ? body : scroll)
+          const padStart = Number.parseFloat(scrollStyle.paddingInlineStart || scrollStyle.paddingLeft) || 0
+          const padEnd = Number.parseFloat(scrollStyle.paddingInlineEnd || scrollStyle.paddingRight) || 0
+          const clientWidth = scroll === null ? body.clientWidth : scroll.clientWidth
+          // 正文列的中心 = 滚动区内容盒（去掉 padding 和滚动条）的中心
+          const contentCenter = scrollRect.left - bodyRect.left + padStart + Math.max(0, clientWidth - padStart - padEnd) / 2
+          let cardTop = bodyRect.bottom
+          let cardRect = null
+          body.querySelectorAll('[data-composer-card]').forEach((card) => {
             const rect = card.getBoundingClientRect()
-            if (rect.height > 0 && rect.top > bodyRect.top && rect.top < top) top = rect.top
+            if (rect.height > 0 && rect.top > bodyRect.top && rect.top < cardTop) {
+              cardTop = rect.top
+              cardRect = rect
+            }
           })
-          if (top >= bodyRect.bottom) {
-            layer.style.removeProperty('--dsf-glass-bottom')
+          let contentWidth = Number.parseFloat(getComputedStyle(body).getPropertyValue('--dsh-chat-content-width'))
+          if (!Number.isFinite(contentWidth) || contentWidth <= 0) {
+            contentWidth = cardRect === null ? Math.min(880, Math.max(680, bodyRect.width * 0.64)) : Math.max(0, cardRect.width - 32)
+          }
+          const safe = 8
+          // 以正文列为中心向两侧扩展，同时保证不越过 .body 两侧安全边、也不吃到右侧面板。
+          const room = Math.max(0, Math.min(contentCenter, bodyRect.width - contentCenter)) - safe
+          const maxWidth = Math.max(1, Math.min(1120, room * 2, bodyRect.width - safe * 2))
+          const baseWidth = Math.max(Math.min(680, maxWidth), Math.min(contentWidth, maxWidth))
+          const grow = Math.min(1, Math.max(0, current.glassWidth / 100))
+          const width = Math.max(1, Math.min(maxWidth, baseWidth + (maxWidth - baseWidth) * grow))
+          const center = Math.max(safe + width / 2, Math.min(bodyRect.width - safe - width / 2, contentCenter))
+          const left = Math.round(center - width / 2)
+          const layout = Math.round(width) + ':' + left
+          if (layout !== lastLayout) {
+            lastLayout = layout
+            glass.style.left = left + 'px'
+            glass.style.width = Math.round(width) + 'px'
+          }
+          if (cardRect === null) {
+            if (lastBottom !== 150) {
+              lastBottom = 150
+              layer.style.removeProperty('--dsf-glass-bottom')
+            }
             return
           }
-          layer.style.setProperty('--dsf-glass-bottom', Math.round(bodyRect.bottom - top + 14) + 'px')
+          const bottom = Math.max(0, Math.round(bodyRect.bottom - cardTop + 14))
+          if (bottom !== lastBottom) {
+            lastBottom = bottom
+            layer.style.setProperty('--dsf-glass-bottom', bottom + 'px')
+          }
         }
+        const tick = () => { measure(); frame = window.requestAnimationFrame(tick) }
         measure()
-        const observer = new ResizeObserver(measure)
-        observer.observe(body)
-        body.querySelectorAll('[data-composer-card]').forEach((card) => observer.observe(card))
-        body.addEventListener('scroll', measure, { passive: true })
+        frame = window.requestAnimationFrame(tick)
         window.addEventListener('resize', measure)
         return () => {
-          observer.disconnect()
-          body.removeEventListener('scroll', measure)
+          window.cancelAnimationFrame(frame)
           window.removeEventListener('resize', measure)
           layer.style.removeProperty('--dsf-glass-bottom')
+          glass.style.removeProperty('left')
+          glass.style.removeProperty('width')
         }
       }, [visible, hero, settings.glass])
 
@@ -1143,13 +1228,13 @@ window.__ModuleLoader__.load({
           : null,
         glass
           ? h('div', {
+            ref: glassRef,
             className: 'dsf-glass',
             'aria-hidden': true,
             'data-dsh-glass': '',
             style: {
               '--dsf-glass-blur': settings.glassBlur + 'px',
               '--dsf-glass-tint': String(settings.glassTint),
-              '--dsf-glass-grow': String(settings.glassWidth / 100),
             },
           })
           : null,
@@ -1205,11 +1290,15 @@ window.__ModuleLoader__.load({
     }
 
     function Row(props) {
-      return h('div', { className: 'dsf-row' },
+      const ui = useUi()
+      const dragging = ui.preview === true && props.rowId !== undefined && props.rowId !== null && ui.previewRow === props.rowId
+      return h('div', { className: 'dsf-row', 'data-dsf-dragging': dragging ? '' : undefined },
         h('div', { className: 'dsf-row-text' },
           h('div', { className: 'dsf-row-title' }, props.title),
           props.desc ? h('div', { className: 'dsf-row-desc' }, props.desc) : null),
-        props.children ? h('div', { className: 'dsf-row-ctrl' }, props.children) : null)
+        props.children
+          ? h('div', { className: 'dsf-row-ctrl' }, h(RowKeyContext.Provider, { value: props.rowId ?? null }, props.children))
+          : null)
     }
 
     function Switch(props) {
@@ -1224,26 +1313,257 @@ window.__ModuleLoader__.load({
       }, h('span', { className: 'dsf-switch-thumb', 'aria-hidden': true }))
     }
 
+    /** 灵动岛式选择器：收起是胶囊；点开后菜单悬浮在弹窗之上，从胶囊位置原地向四周展开。 */
     function Select(props) {
-      return h('span', { className: 'dsf-select-wrap' },
-        h('select', {
-          className: 'dsf-select',
+      const settings = useSettings()
+      const [open, setOpen] = useState(false)
+      const [active, setActive] = useState(-1)
+      const rootRef = useRef(null)
+      const triggerRef = useRef(null)
+      const popRef = useRef(null)
+      const innerRef = useRef(null)
+      const geoRef = useRef(null)
+      const rafRef = useRef(0)
+      const closingRef = useRef(false)
+      const options = props.options
+      const selectedIndex = Math.max(0, options.findIndex((option) => option.value === props.value))
+      const current = options.find((option) => option.value === props.value) ?? options[0]
+
+      // 用 rAF 驱动：矩形从胶囊位置插值到列表位置（以胶囊中心为锚点向四周展开），
+      // 胶囊与面板交叉淡化、选项后半段淡入；开/关时长来自设置（默认 200ms）。
+      const applyPanel = (p) => {
+        const pop = popRef.current
+        const inner = innerRef.current
+        const trigger = triggerRef.current
+        const geo = geoRef.current
+        if (pop === null || inner === null || geo === null) return
+        const at = (key) => geo.from[key] + (geo.to[key] - geo.from[key]) * p
+        pop.style.left = at('left').toFixed(2) + 'px'
+        pop.style.top = at('top').toFixed(2) + 'px'
+        pop.style.width = at('width').toFixed(2) + 'px'
+        pop.style.height = at('height').toFixed(2) + 'px'
+        pop.style.backgroundColor = 'color-mix(in srgb, var(--dsf-pop-bg) ' + Math.round(p * 100) + '%, var(--dsf-island-bg))'
+        pop.style.boxShadow = '0 ' + (16 * p).toFixed(1) + 'px ' + (44 * p).toFixed(1) + 'px rgba(0, 0, 0, ' + (0.34 * p).toFixed(3) + '), 0 ' + (2 * p).toFixed(1) + 'px ' + (8 * p).toFixed(1) + 'px rgba(0, 0, 0, ' + (0.22 * p).toFixed(3) + ')'
+        if (trigger !== null) {
+          trigger.style.opacity = Math.max(0, Math.min(1, (0.3 - p) / 0.3)).toFixed(3)
+          trigger.style.pointerEvents = p >= 0.3 ? 'none' : ''
+        }
+        pop.style.opacity = Math.max(0, Math.min(1, p / 0.2)).toFixed(3)
+        const q = Math.max(0, Math.min(1, (p - 0.25) / 0.55))
+        inner.style.opacity = q.toFixed(3)
+        inner.style.transform = 'scale(' + (0.96 + 0.04 * q).toFixed(3) + ')'
+      }
+
+      const measureGeo = () => {
+        const trigger = triggerRef.current
+        const pop = popRef.current
+        if (trigger === null || pop === null) return null
+        const tr = trigger.getBoundingClientRect()
+        const saved = { left: pop.style.left, top: pop.style.top, width: pop.style.width, height: pop.style.height, visibility: pop.style.visibility }
+        pop.style.left = '0px'; pop.style.top = '0px'
+        pop.style.width = 'max-content'; pop.style.height = 'auto'
+        pop.style.visibility = 'hidden'
+        const natural = pop.getBoundingClientRect()
+        pop.style.left = saved.left; pop.style.top = saved.top
+        pop.style.width = saved.width; pop.style.height = saved.height
+        pop.style.visibility = saved.visibility
+        const w = Math.max(Math.ceil(tr.width), Math.ceil(natural.width))
+        const h = Math.max(Math.ceil(tr.height), Math.ceil(natural.height))
+        const margin = 10
+        const dialog = rootRef.current === null ? null : rootRef.current.closest('.dsf-dialog')
+        const hr = dialog === null ? null : dialog.getBoundingClientRect()
+        const loX = Math.max(margin, hr === null ? margin : hr.left + 8)
+        const hiX = Math.min(window.innerWidth - margin, hr === null ? window.innerWidth - margin : hr.right - 8)
+        const loY = Math.max(margin, hr === null ? margin : hr.top + 8)
+        const hiY = Math.min(window.innerHeight - margin, hr === null ? window.innerHeight - margin : hr.bottom - 8)
+        let left = tr.left + tr.width / 2 - w / 2
+        let top = tr.top + tr.height / 2 - h / 2
+        left = Math.max(loX, Math.min(left, Math.max(loX, hiX - w)))
+        top = Math.max(loY, Math.min(top, Math.max(loY, hiY - h)))
+        return { from: { left: tr.left, top: tr.top, width: tr.width, height: tr.height }, to: { left, top, width: w, height: h } }
+      }
+
+      const finishClose = () => {
+        const pop = popRef.current
+        const trigger = triggerRef.current
+        closingRef.current = false
+        if (trigger !== null) {
+          trigger.style.opacity = ''
+          trigger.style.pointerEvents = ''
+        }
+        if (pop !== null) {
+          pop.style.visibility = 'hidden'
+          pop.style.opacity = ''
+          pop.style.pointerEvents = ''
+          pop.style.left = ''
+          pop.style.top = ''
+          pop.style.width = ''
+          pop.style.height = ''
+          pop.style.backgroundColor = ''
+          pop.style.boxShadow = ''
+        }
+        geoRef.current = null
+      }
+
+      const openSelect = () => {
+        const pop = popRef.current
+        const trigger = triggerRef.current
+        if (pop === null || trigger === null) return
+        window.cancelAnimationFrame(rafRef.current)
+        closingRef.current = false
+        trigger.style.opacity = '1'
+        trigger.style.pointerEvents = ''
+        pop.style.visibility = 'visible'
+        pop.style.opacity = '0'
+        pop.style.pointerEvents = 'none'
+        const geo = measureGeo()
+        if (geo === null) return
+        geoRef.current = geo
+        setOpen(true)
+        setActive(selectedIndex)
+        applyPanel(0)
+        const duration = Math.max(40, settings.selectOpenMs)
+        const start = performance.now()
+        const step = (now) => {
+          const t = Math.max(0, Math.min(1, (now - start) / duration))
+          applyPanel(1 - Math.pow(1 - t, 3))
+          if (t < 1) {
+            rafRef.current = window.requestAnimationFrame(step)
+          } else if (popRef.current !== null) {
+            popRef.current.style.pointerEvents = 'auto'
+          }
+        }
+        rafRef.current = window.requestAnimationFrame(step)
+      }
+
+      const closeSelect = (refocus) => {
+        const pop = popRef.current
+        if (pop === null || closingRef.current) return
+        if (!open) { finishClose(); return }
+        closingRef.current = true
+        window.cancelAnimationFrame(rafRef.current)
+        pop.style.pointerEvents = 'none'
+        setOpen(false)
+        setActive(-1)
+        const duration = Math.max(40, settings.selectCloseMs)
+        const start = performance.now()
+        const step = (now) => {
+          const t = Math.max(0, Math.min(1, (now - start) / duration))
+          applyPanel(1 - Math.pow(t, 3))
+          if (t < 1) {
+            rafRef.current = window.requestAnimationFrame(step)
+            return
+          }
+          finishClose()
+          if (refocus && triggerRef.current !== null) triggerRef.current.focus({ preventScroll: true })
+        }
+        rafRef.current = window.requestAnimationFrame(step)
+      }
+
+      useEffect(() => {
+        if (!open) return
+        const onPointerDown = (event) => {
+          const root = rootRef.current
+          if (root !== null && event.target instanceof Node && !root.contains(event.target)) closeSelect(false)
+        }
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') return
+          event.preventDefault()
+          event.stopImmediatePropagation()
+          closeSelect(true)
+        }
+        const onScroll = (event) => {
+          const root = rootRef.current
+          if (root !== null && event.target instanceof Node && root.contains(event.target)) return
+          closeSelect(false)
+        }
+        const onResize = () => { closeSelect(false) }
+        document.addEventListener('pointerdown', onPointerDown, true)
+        document.addEventListener('keydown', onKeyDown, true)
+        document.addEventListener('scroll', onScroll, true)
+        window.addEventListener('resize', onResize)
+        return () => {
+          document.removeEventListener('pointerdown', onPointerDown, true)
+          document.removeEventListener('keydown', onKeyDown, true)
+          document.removeEventListener('scroll', onScroll, true)
+          window.removeEventListener('resize', onResize)
+        }
+      }, [open])
+
+      useEffect(() => () => { window.cancelAnimationFrame(rafRef.current) }, [])
+
+      const choose = (index) => {
+        const option = options[index]
+        if (option !== undefined && option.value !== props.value) props.onChange(option.value)
+        closeSelect(true)
+      }
+      const onKeyDown = (event) => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault()
+          if (!open) { openSelect(); return }
+          const step = event.key === 'ArrowDown' ? 1 : -1
+          setActive((previous) => (previous < 0 ? selectedIndex : (previous + step + options.length) % options.length))
+        } else if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          if (!open) { openSelect() } else { choose(active >= 0 ? active : selectedIndex) }
+        } else if (event.key === 'Home' && open) {
+          event.preventDefault()
+          setActive(0)
+        } else if (event.key === 'End' && open) {
+          event.preventDefault()
+          setActive(options.length - 1)
+        } else if (event.key === 'Tab' && open) {
+          closeSelect(false)
+        }
+      }
+
+      return h('span', {
+        ref: rootRef,
+        className: 'dsf-picker',
+        'data-open': open ? 'true' : undefined,
+      },
+        h('button', {
+          ref: triggerRef,
+          type: 'button',
+          className: 'dsf-picker-btn',
           'aria-label': props.label,
-          value: props.value,
-          onChange: (event) => { props.onChange(event.target.value) },
-        }, props.options.map((option) => h('option', { key: option.value, value: option.value }, option.label))),
-        h('span', { className: 'dsf-select-arrow', 'aria-hidden': true }, '▾'))
+          'aria-haspopup': 'listbox',
+          'aria-expanded': open ? 'true' : 'false',
+          onClick: () => { if (open) closeSelect(true); else openSelect() },
+          onKeyDown,
+        },
+          h('span', { className: 'dsf-picker-value' }, current === undefined ? '' : current.label),
+          h('svg', { className: 'dsf-picker-chevron', width: 10, height: 10, viewBox: '0 0 10 10', 'aria-hidden': true },
+            h('path', { d: 'M1.6 3.3 L5 6.9 L8.4 3.3', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }))),
+        h('div', { ref: popRef, className: 'dsf-picker-pop', role: 'listbox', 'aria-label': props.label },
+          h('div', { ref: innerRef, className: 'dsf-picker-inner' },
+            options.map((option, index) => h('button', {
+              key: option.value,
+              type: 'button',
+              role: 'option',
+              className: 'dsf-picker-option',
+              'aria-selected': option.value === props.value ? 'true' : 'false',
+              'data-selected': option.value === props.value ? 'true' : undefined,
+              'data-active': open && index === active ? 'true' : undefined,
+              tabIndex: -1,
+              onMouseEnter: () => { setActive(index) },
+              onClick: () => { choose(index) },
+            },
+              h('span', { className: 'dsf-picker-option-label' }, option.label),
+              h('span', { className: 'dsf-picker-check', 'aria-hidden': true }, '✓'))))))
     }
 
     const WAVE_W = 170
     const WAVE_H = 22
-    const WAVE_PAD = 7
+    const WAVE_PAD = 8
+    const WAVE_KNOB_R = 7
+    const WAVE_GAP = 9
 
     /** 从 from 到 to 的正弦波浪路径（填充段）；空段返回空串。 */
     function wavePath(from, to, centerY) {
       if (to - from < 1) return ''
-      const amplitude = 3.6
-      const period = 13
+      const amplitude = 3.8
+      const period = 20
       let d = 'M ' + from.toFixed(1) + ' ' + centerY.toFixed(1)
       for (let x = from + 2; x < to - 1; x += 2) {
         const y = centerY + Math.sin(((x - from) / period) * Math.PI * 2) * amplitude
@@ -1263,10 +1583,35 @@ window.__ModuleLoader__.load({
       const disabled = props.disabled === true
       const trackRef = React.useRef(null)
       const draggingRef = React.useRef(false)
+      const keyRef = React.useRef(false)
+      const previewRef = React.useRef(false)
+      const rowId = React.useContext(RowKeyContext)
       const ratio = max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0
       const centerY = WAVE_H / 2
       const knobX = WAVE_PAD + ratio * (WAVE_W - 2 * WAVE_PAD)
       const wave = wavePath(WAVE_PAD, knobX, centerY)
+      // 未选段的直线从圆点右侧隔一小段空隙才开始，随滑块前进同步后退。
+      const baseStart = knobX + WAVE_KNOB_R + WAVE_GAP
+      const baseEnd = WAVE_W - WAVE_PAD
+
+      // 拖动 / 按键调整期间：让设置弹窗进入“只留这一行”的预览态。
+      // 行标记与 preview 状态在同一个 React 提交里切换（Row 读 uiStore 渲染 data-dsf-dragging），
+      // 不会出现“行标记先消失、弹窗还透明”的那一帧闪烁。
+      const beginPreview = () => {
+        if (previewRef.current || rowId === null) return
+        previewRef.current = true
+        uiStore.setPreview(true, rowId)
+      }
+      const endPreview = () => {
+        if (!previewRef.current) return
+        previewRef.current = false
+        uiStore.setPreview(false)
+      }
+      useEffect(() => () => {
+        if (!previewRef.current) return
+        previewRef.current = false
+        uiStore.setPreview(false)
+      }, [])
 
       const commit = (clientX) => {
         const track = trackRef.current
@@ -1282,8 +1627,11 @@ window.__ModuleLoader__.load({
         if (disabled) return
         event.preventDefault()
         draggingRef.current = true
-        if (typeof event.currentTarget.setPointerCapture === 'function') event.currentTarget.setPointerCapture(event.pointerId)
+        try {
+          if (typeof event.currentTarget.setPointerCapture === 'function') event.currentTarget.setPointerCapture(event.pointerId)
+        } catch { /* 合成事件或已释放的指针 */ }
         if (typeof trackRef.current?.focus === 'function') trackRef.current.focus()
+        beginPreview()
         commit(event.clientX)
       }
       const onPointerMove = (event) => {
@@ -1295,6 +1643,7 @@ window.__ModuleLoader__.load({
         try {
           if (typeof event.currentTarget.releasePointerCapture === 'function') event.currentTarget.releasePointerCapture(event.pointerId)
         } catch { /* ignore */ }
+        if (!keyRef.current) endPreview()
       }
       const onKeyDown = (event) => {
         if (disabled) return
@@ -1307,8 +1656,18 @@ window.__ModuleLoader__.load({
         else if (event.key === 'PageDown') next = value - step * 5
         else return
         event.preventDefault()
+        keyRef.current = true
+        beginPreview()
         next = Math.min(max, Math.max(min, Math.round(next / step) * step))
         if (next !== value) props.onChange(next)
+      }
+      const onKeyUp = () => {
+        keyRef.current = false
+        if (!draggingRef.current) endPreview()
+      }
+      const onBlur = () => {
+        keyRef.current = false
+        if (!draggingRef.current) endPreview()
       }
 
       return h('span', { className: 'dsf-slider' + (disabled ? ' dsf-slider-disabled' : '') },
@@ -1327,11 +1686,15 @@ window.__ModuleLoader__.load({
           onPointerUp,
           onPointerCancel: onPointerUp,
           onKeyDown,
+          onKeyUp,
+          onBlur,
         },
           h('svg', { width: WAVE_W, height: WAVE_H, viewBox: '0 0 ' + WAVE_W + ' ' + WAVE_H, 'aria-hidden': true },
-            h('line', { x1: WAVE_PAD, y1: centerY, x2: WAVE_W - WAVE_PAD, y2: centerY, className: 'dsf-wave-base' }),
+            baseEnd - baseStart > 2
+              ? h('line', { x1: baseStart, y1: centerY, x2: baseEnd, y2: centerY, className: 'dsf-wave-base' })
+              : null,
             wave === '' ? null : h('path', { d: wave, className: 'dsf-wave-fill' }),
-            h('circle', { cx: knobX, cy: centerY, r: 6, className: 'dsf-wave-knob' }))),
+            h('circle', { cx: knobX, cy: centerY, r: WAVE_KNOB_R, className: 'dsf-wave-knob' }))),
         h('span', { className: 'dsf-slider-value' }, String(value) + (props.unit || '')))
     }
 
@@ -1354,32 +1717,50 @@ window.__ModuleLoader__.load({
 
     /* ------------------------------ 设置页面 ------------------------------ */
 
-    function SettingsPage(props) {
+    const TABS = [
+      { id: 'general', label: 'tab.general' },
+      { id: 'school', label: 'tab.school' },
+      { id: 'interact', label: 'tab.interact' },
+      { id: 'glass', label: 'tab.glass' },
+      { id: 'bg', label: 'tab.bg' },
+      { id: 'fish', label: 'tab.fish' },
+    ]
+
+    /** 设置弹窗：浮在当前页面之上；拖动滑杆时只保留被拖的那一行，方便直接看页面效果。 */
+    function SettingsDialog(props) {
       const t = typeof props.t === 'function' ? props.t : (key) => key
       const settings = useSettings()
       const images = useImages()
+      const ui = useUi()
       const fishInput = useRef(null)
       const bgInput = useRef(null)
-      const pageRef = useRef(null)
+      const dialogRef = useRef(null)
       const [busy, setBusy] = useState(false)
+      const open = ui.open
 
       useEffect(() => {
-        const page = pageRef.current
-        if (page === null) return
-        const fit = () => {
-          const rect = page.getBoundingClientRect()
-          const top = Math.max(0, rect.top)
-          page.style.height = Math.max(240, window.innerHeight - top) + 'px'
+        if (!open) return
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') return
+          // 灵动岛列表展开时，Esc 由列表自己关掉，不关整个弹窗。
+          if (document.querySelector('.dsf-picker[data-open]') !== null) return
+          event.preventDefault()
+          event.stopPropagation()
+          if (uiStore.value.preview) uiStore.setPreview(false)
+          else uiStore.hide()
         }
-        fit()
-        window.addEventListener('resize', fit)
-        const observer = new ResizeObserver(fit)
-        if (page.parentElement !== null) observer.observe(page.parentElement)
+        document.addEventListener('keydown', onKeyDown, true)
+        const previous = document.activeElement
+        const frame = window.requestAnimationFrame(() => {
+          if (dialogRef.current !== null) dialogRef.current.focus({ preventScroll: true })
+        })
         return () => {
-          window.removeEventListener('resize', fit)
-          observer.disconnect()
+          document.removeEventListener('keydown', onKeyDown, true)
+          window.cancelAnimationFrame(frame)
+          if (previous instanceof HTMLElement && previous.isConnected && typeof previous.focus === 'function') previous.focus({ preventScroll: true })
+          uiStore.patch({ preview: false })
         }
-      }, [])
+      }, [open])
 
       const importFiles = React.useCallback(async (files, kind) => {
         const selected = files === null || files === undefined ? [] : Array.from(files)
@@ -1398,23 +1779,27 @@ window.__ModuleLoader__.load({
 
       const bgOn = settings.bg !== 'none'
       const bgRecord = images.bg
+      const active = TABS.some((tab) => tab.id === ui.tab) ? ui.tab : 'general'
 
-      return h('div', { className: 'dsf-page', ref: pageRef },
-        h('div', { className: 'dsf-page-inner' },
-          h('header', { className: 'dsf-head' },
-            h('h2', { className: 'dsf-title' }, t('page.title')),
-            h('p', { className: 'dsf-sub' }, t('page.subtitle'))),
+      if (!open) return null
 
+      const panes = {
+        general: h('div', { className: 'dsf-tabpane' },
           h(Section, { title: t('sec.general') },
-            h(Row, { title: t('row.master'), desc: t('row.master.desc') },
+            h(Row, { rowId: 'master', title: t('row.master'), desc: t('row.master.desc') },
               h(Switch, { checked: settings.master, onChange: (value) => settingsStore.update({ master: value }), label: t('row.master') })),
-            h(Row, { title: t('row.chat'), desc: t('row.chat.desc') },
+            h(Row, { rowId: 'chat', title: t('row.chat'), desc: t('row.chat.desc') },
               h(Switch, { checked: settings.chat, onChange: (value) => settingsStore.update({ chat: value }), label: t('row.chat') })),
-            h(Row, { title: t('row.feed'), desc: t('row.feed.desc') }),
-            h(Row, { title: t('row.egg'), desc: t('row.egg.desc') })),
-
+            h(Row, { rowId: 'feed', title: t('row.feed'), desc: t('row.feed.desc') }),
+            h(Row, { rowId: 'egg', title: t('row.egg'), desc: t('row.egg.desc') })),
+          h(Section, { title: t('sec.picker') },
+            h(Row, { rowId: 'selectOpenMs', title: t('row.selectOpenMs'), desc: t('row.selectOpenMs.desc') },
+              h(Slider, { value: settings.selectOpenMs, min: 80, max: 900, step: 10, onChange: (value) => settingsStore.update({ selectOpenMs: value }), label: t('row.selectOpenMs'), unit: 'ms' })),
+            h(Row, { rowId: 'selectCloseMs', title: t('row.selectCloseMs'), desc: t('row.selectCloseMs.desc') },
+              h(Slider, { value: settings.selectCloseMs, min: 80, max: 900, step: 10, onChange: (value) => settingsStore.update({ selectCloseMs: value }), label: t('row.selectCloseMs'), unit: 'ms' })))),
+        school: h('div', { className: 'dsf-tabpane' },
           h(Section, { title: t('sec.swim') },
-            h(Row, { title: t('row.swim'), desc: t('row.swim.desc') },
+            h(Row, { rowId: 'swim', title: t('row.swim'), desc: t('row.swim.desc') },
               h(Select, {
                 value: settings.swim,
                 label: t('row.swim'),
@@ -1425,27 +1810,27 @@ window.__ModuleLoader__.load({
                   { value: 'off', label: t('swim.off') },
                 ],
               })),
-            h(Row, { title: t('row.count'), desc: t('row.count.desc') },
+            h(Row, { rowId: 'count', title: t('row.count'), desc: t('row.count.desc') },
               h(Slider, { value: settings.count, min: 4, max: 60, onChange: (value) => settingsStore.update({ count: value }), label: t('row.count'), unit: '' })),
-            h(Row, { title: t('row.baseSize'), desc: t('row.baseSize.desc') },
+            h(Row, { rowId: 'baseSize', title: t('row.baseSize'), desc: t('row.baseSize.desc') },
               h(Slider, { value: settings.baseSize, min: 12, max: 64, onChange: (value) => settingsStore.update({ baseSize: value }), label: t('row.baseSize'), unit: 'px' })),
-            h(Row, { title: t('row.spread'), desc: t('row.spread.desc') },
-              h(Slider, { value: settings.spread, min: 0, max: 100, onChange: (value) => settingsStore.update({ spread: value }), label: t('row.spread'), unit: '%' }))),
-
+            h(Row, { rowId: 'spread', title: t('row.spread'), desc: t('row.spread.desc') },
+              h(Slider, { value: settings.spread, min: 0, max: 100, onChange: (value) => settingsStore.update({ spread: value }), label: t('row.spread'), unit: '%' })))),
+        interact: h('div', { className: 'dsf-tabpane' },
           h(Section, { title: t('sec.pointer') },
-            h(Row, { title: t('row.avoid'), desc: t('row.avoid.desc') },
+            h(Row, { rowId: 'avoid', title: t('row.avoid'), desc: t('row.avoid.desc') },
               h(Switch, { checked: settings.avoid, onChange: (value) => settingsStore.update({ avoid: value }), label: t('row.avoid') })),
-            h(Row, { title: t('row.avoidDistance'), desc: t('row.avoidDistance.desc') },
-              h(Slider, { value: settings.avoidDistance, min: 40, max: 320, step: 10, disabled: !settings.avoid, onChange: (value) => settingsStore.update({ avoidDistance: value }), label: t('row.avoidDistance'), unit: 'px' }))),
-
+            h(Row, { rowId: 'avoidDistance', title: t('row.avoidDistance'), desc: t('row.avoidDistance.desc') },
+              h(Slider, { value: settings.avoidDistance, min: 40, max: 320, step: 10, disabled: !settings.avoid, onChange: (value) => settingsStore.update({ avoidDistance: value }), label: t('row.avoidDistance'), unit: 'px' })))),
+        glass: h('div', { className: 'dsf-tabpane' },
           h(Section, { title: t('sec.glass') },
-            h(Row, { title: t('row.glass'), desc: t('row.glass.desc') },
+            h(Row, { rowId: 'glass', title: t('row.glass'), desc: t('row.glass.desc') },
               h(Switch, { checked: settings.glass, onChange: (value) => settingsStore.update({ glass: value }), label: t('row.glass') })),
-            settings.glass ? h(Row, { title: t('row.glassBlur'), desc: t('row.glassBlur.desc') },
+            settings.glass ? h(Row, { rowId: 'glassBlur', title: t('row.glassBlur'), desc: t('row.glassBlur.desc') },
               h(Slider, { value: settings.glassBlur, min: 0, max: 40, onChange: (value) => settingsStore.update({ glassBlur: value }), label: t('row.glassBlur'), unit: 'px' })) : null,
-            settings.glass ? h(Row, { title: t('row.glassTint'), desc: t('row.glassTint.desc') },
+            settings.glass ? h(Row, { rowId: 'glassTint', title: t('row.glassTint'), desc: t('row.glassTint.desc') },
               h(Slider, { value: settings.glassTint, min: 0, max: 60, onChange: (value) => settingsStore.update({ glassTint: value }), label: t('row.glassTint'), unit: '%' })) : null,
-            settings.glass ? h(Row, { title: t('row.glassColor'), desc: t('row.glassColor.desc') },
+            settings.glass ? h(Row, { rowId: 'glassColor', title: t('row.glassColor'), desc: t('row.glassColor.desc') },
               h(ColorField, {
                 value: settings.glassColor,
                 label: t('glassColor.pick'),
@@ -1453,13 +1838,14 @@ window.__ModuleLoader__.load({
                 clearText: t('glassColor.clear'),
                 onChange: (value) => settingsStore.update({ glassColor: value }),
               })) : null,
-            settings.glass ? h(Row, { title: t('row.glassWidth'), desc: t('row.glassWidth.desc') },
-              h(Slider, { value: settings.glassWidth, min: 0, max: 100, onChange: (value) => settingsStore.update({ glassWidth: value }), label: t('row.glassWidth'), unit: '%' })) : null),
-
+            settings.glass ? h(Row, { rowId: 'glassWidth', title: t('row.glassWidth'), desc: t('row.glassWidth.desc') },
+              h(Slider, { value: settings.glassWidth, min: 0, max: 100, onChange: (value) => settingsStore.update({ glassWidth: value }), label: t('row.glassWidth'), unit: '%' })) : null,
+            h('p', { className: 'dsf-note' }, t('glass.hint')))),
+        bg: h('div', { className: 'dsf-tabpane' },
           h(Section, { title: t('sec.bg') },
-            h(Row, { title: t('row.bg'), desc: t('row.bg.desc') },
+            h(Row, { rowId: 'bg', title: t('row.bg'), desc: t('row.bg.desc') },
               h(Switch, { checked: bgOn, onChange: (value) => settingsStore.update({ bg: value ? (settings.bg === 'none' ? 'gradient' : settings.bg) : 'none' }), label: t('row.bg') })),
-            bgOn ? h(Row, { title: t('row.bgType'), desc: t('row.bgType.desc') },
+            bgOn ? h(Row, { rowId: 'bgType', title: t('row.bgType'), desc: t('row.bgType.desc') },
               h(Select, {
                 value: settings.bg === 'image' ? 'image' : 'gradient',
                 label: t('row.bgType'),
@@ -1469,12 +1855,12 @@ window.__ModuleLoader__.load({
                   { value: 'image', label: t('bg.image') },
                 ],
               })) : null,
-            bgOn && settings.bg === 'image' ? h(Row, { title: t('row.bgImage'), desc: t('row.bgImage.desc') },
+            bgOn && settings.bg === 'image' ? h(Row, { rowId: 'bgImage', title: t('row.bgImage'), desc: t('row.bgImage.desc') },
               h('span', { className: 'dsf-inline' },
                 bgRecord !== null ? h('img', { className: 'dsf-bg-thumb', src: bgRecord.dataUrl, alt: '' }) : null,
                 h('button', { type: 'button', className: 'dsf-btn', onClick: () => { bgInput.current?.click() } }, bgRecord === null ? t('bg.choose') : t('bg.change')),
                 bgRecord !== null ? h('button', { type: 'button', className: 'dsf-btn dsf-btn-quiet', onClick: () => { imageStore.removeBackground() } }, t('bg.remove')) : null)) : null,
-            bgOn && settings.bg === 'image' ? h(Row, { title: t('row.bgFill'), desc: t('row.bgFill.desc') },
+            bgOn && settings.bg === 'image' ? h(Row, { rowId: 'bgFill', title: t('row.bgFill'), desc: t('row.bgFill.desc') },
               h(Select, {
                 value: settings.bgFill,
                 label: t('row.bgFill'),
@@ -1486,11 +1872,11 @@ window.__ModuleLoader__.load({
                   { value: 'stretch', label: t('fill.stretch') },
                 ],
               })) : null,
-            bgOn ? h(Row, { title: t('row.bgOpacity'), desc: t('row.bgOpacity.desc') },
-              h(Slider, { value: settings.bgOpacity, min: 0, max: 100, step: 5, onChange: (value) => settingsStore.update({ bgOpacity: value }), label: t('row.bgOpacity'), unit: '%' })) : null),
-
+            bgOn ? h(Row, { rowId: 'bgOpacity', title: t('row.bgOpacity'), desc: t('row.bgOpacity.desc') },
+              h(Slider, { value: settings.bgOpacity, min: 0, max: 100, step: 5, onChange: (value) => settingsStore.update({ bgOpacity: value }), label: t('row.bgOpacity'), unit: '%' })) : null)),
+        fish: h('div', { className: 'dsf-tabpane' },
           h(Section, { title: t('sec.fish'), subtitle: t('sec.fish.sub') },
-            h(Row, { title: t('row.customFish'), desc: t('row.customFish.desc') },
+            h(Row, { rowId: 'customFish', title: t('row.customFish'), desc: t('row.customFish.desc') },
               h(Switch, {
                 checked: settings.useCustomFish && images.list.length > 0,
                 onChange: (value) => settingsStore.update({ useCustomFish: value }),
@@ -1522,28 +1908,57 @@ window.__ModuleLoader__.load({
                       onClick: () => { imageStore.remove(record.id) },
                     }, '×')))),
             ),
-            h('p', { className: 'dsf-note' }, t('fish.note'))),
+            h('p', { className: 'dsf-note' }, t('fish.note')))),
+      }
 
-          h('footer', { className: 'dsf-foot-end' },
-            h('button', { type: 'button', className: 'dsf-btn dsf-btn-quiet', onClick: () => { settingsStore.reset() } }, t('page.reset')),
-            h('span', { className: 'dsf-note' }, t('page.resetNote'))),
-
-          h('input', {
-            ref: fishInput,
-            type: 'file',
-            accept: 'image/*',
-            multiple: true,
-            style: { display: 'none' },
-            onChange: (event) => { importFiles(event.target.files, 'fish'); event.target.value = '' },
-          }),
-          h('input', {
-            ref: bgInput,
-            type: 'file',
-            accept: 'image/*',
-            style: { display: 'none' },
-            onChange: (event) => { importFiles(event.target.files, 'bg'); event.target.value = '' },
-          }),
-        ))
+      return h('div', {
+        className: 'dsf-modal',
+        'data-preview': ui.preview ? 'true' : undefined,
+      },
+        h('div', { className: 'dsf-backdrop', 'aria-hidden': true, onClick: () => { uiStore.hide() } }),
+        h('section', {
+          ref: dialogRef,
+          className: 'dsf-dialog',
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-label': t('page.title'),
+          tabIndex: -1,
+        },
+          h('header', { className: 'dsf-dlg-head' },
+            h('div', { className: 'dsf-head-text' },
+              h('h2', { className: 'dsf-title' }, t('page.title')),
+              h('p', { className: 'dsf-sub' }, t('page.subtitle'))),
+            h('button', { type: 'button', className: 'dsf-dlg-close', 'aria-label': t('dialog.close'), onClick: () => { uiStore.hide() } }, '×')),
+          h('nav', { className: 'dsf-tabs', role: 'tablist', 'aria-label': t('dialog.tabs') },
+            TABS.map((tab) => h('button', {
+              key: tab.id,
+              type: 'button',
+              role: 'tab',
+              className: 'dsf-tab',
+              'data-on': active === tab.id ? 'true' : undefined,
+              'aria-selected': active === tab.id ? 'true' : 'false',
+              onClick: () => { uiStore.setTab(tab.id) },
+            }, t(tab.label)))),
+          h('div', { className: 'dsf-dlg-body', role: 'tabpanel' }, panes[active]),
+          h('footer', { className: 'dsf-dlg-foot' },
+            h('span', { className: 'dsf-note dsf-dlg-hint' }, t('dialog.hint')),
+            h('button', { type: 'button', className: 'dsf-btn dsf-btn-quiet', title: t('page.resetNote'), onClick: () => { settingsStore.reset() } }, t('page.reset')))),
+        h('input', {
+          ref: fishInput,
+          type: 'file',
+          accept: 'image/*',
+          multiple: true,
+          style: { display: 'none' },
+          onChange: (event) => { importFiles(event.target.files, 'fish'); event.target.value = '' },
+        }),
+        h('input', {
+          ref: bgInput,
+          type: 'file',
+          accept: 'image/*',
+          style: { display: 'none' },
+          onChange: (event) => { importFiles(event.target.files, 'bg'); event.target.value = '' },
+        }),
+      )
     }
 
     /* ================================ 样式 ================================ */
@@ -1556,12 +1971,9 @@ window.__ModuleLoader__.load({
 }
 .dsf-glass {
   position: absolute; z-index: -1; pointer-events: none;
-  --dsf-glass-base: var(--dsh-chat-content-width, min(calc(100% - 32px), 920px));
-  --dsf-glass-max: min(calc(100% - 16px), 1120px);
-  left: 50%; top: 10px; bottom: var(--dsf-glass-bottom, 150px);
-  transform: translateX(-50%);
-  width: calc(var(--dsf-glass-base) + (var(--dsf-glass-max) - var(--dsf-glass-base)) * var(--dsf-glass-grow, 0));
-  max-width: calc(100% - 16px);
+  /* left / width 由脚本按正文列实测后写内联；下面的值只是首帧兜底。 */
+  left: 8px; top: 10px; bottom: var(--dsf-glass-bottom, 150px);
+  width: calc(100% - 16px);
   border-radius: 28px;
   background:
     radial-gradient(120% 70% at 18% -10%,
@@ -1611,11 +2023,87 @@ window.__ModuleLoader__.load({
 .dsf-foot[data-wide="false"] .dsf-icon { width: 18px; height: 18px; }
 .dsf-nav { display: block; }
 
-.dsf-page { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; color: var(--dsw-alias-label-primary); }
-.dsf-page-inner { max-width: 780px; margin: 0 auto; padding: 28px 28px 72px; }
-.dsf-head { margin-bottom: 8px; }
-.dsf-title { margin: 0; font-size: 20px; font-weight: 600; line-height: 30px; }
-.dsf-sub { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); }
+.dsf-title { margin: 0; font-size: 18px; font-weight: 600; line-height: 26px; }
+.dsf-sub { margin: 3px 0 0; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary); }
+
+/* 设置弹窗（浮在当前页面上，不改主面板，方便直接预览页面效果） */
+.dsf-modal {
+  position: fixed; inset: 0; z-index: 1000; box-sizing: border-box; padding: 24px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--dsw-alias-label-primary);
+  --dsf-island-bg: var(--dsw-alias-bg-module-platform);
+  --dsf-pop-bg: var(--dsw-alias-bg-overlay);
+}
+.dsf-backdrop {
+  position: absolute; inset: 0; background: rgba(0, 0, 0, .45);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+.dsf-dialog {
+  position: relative; display: flex; flex-direction: column;
+  width: min(820px, 100%); height: min(680px, 100%);
+  border-radius: 20px; background: var(--dsw-alias-bg-base);
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent), 0 24px 80px rgba(0, 0, 0, .35);
+  overflow: hidden; outline: none;
+}
+.dsf-dlg-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 24px 0; }
+.dsf-head-text { min-width: 0; }
+.dsf-dlg-close {
+  flex: none; width: 30px; height: 30px; margin: -2px -4px 0 0; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: none; border-radius: 8px; background: transparent;
+  color: var(--dsw-alias-label-secondary); font: inherit; font-size: 20px; line-height: 1; cursor: pointer;
+}
+@media (hover: hover) { .dsf-dlg-close:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); } }
+.dsf-dlg-close:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
+.dsf-tabs {
+  flex: none; display: inline-flex; align-self: flex-start; gap: 2px;
+  margin: 16px 24px 4px; padding: 2px; max-width: calc(100% - 48px); overflow-x: auto;
+  border-radius: 9px; background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l1);
+}
+.dsf-tab {
+  flex: none; background: none; border: 0; border-radius: 7px; padding: 4px 14px;
+  color: var(--dsw-alias-label-secondary); cursor: pointer; font: inherit; font-size: 13px; line-height: 1.6;
+  white-space: nowrap; transition: background .12s ease, color .12s ease;
+}
+@media (hover: hover) { .dsf-tab:hover { color: var(--dsw-alias-label-primary); } }
+.dsf-tab[data-on] {
+  background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-brand-primary);
+  font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .10);
+}
+.dsf-tab:focus-visible { outline: 1px solid currentColor; outline-offset: 1px; }
+.dsf-dlg-body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 6px 24px 18px; scrollbar-width: thin;
+}
+.dsf-dlg-body .dsf-section:first-child { margin-top: 10px; }
+.dsf-dlg-foot {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 24px; border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+.dsf-dlg-hint { margin: 0; flex: 1 1 auto; min-width: 0; }
+.dsf-tabpane { display: block; }
+
+/* 拖动滑杆时的“预览态”：弹窗与遮罩全透明，只保留正在拖的那一行。 */
+.dsf-modal[data-preview="true"] .dsf-backdrop { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.dsf-modal[data-preview="true"] .dsf-dialog {
+  background: transparent; border-color: transparent; box-shadow: none;
+}
+.dsf-modal[data-preview="true"] .dsf-dlg-head,
+.dsf-modal[data-preview="true"] .dsf-tabs,
+.dsf-modal[data-preview="true"] .dsf-dlg-foot,
+.dsf-modal[data-preview="true"] .dsf-section-head,
+.dsf-modal[data-preview="true"] .dsf-section:not(:has(.dsf-row[data-dsf-dragging])),
+.dsf-modal[data-preview="true"] .dsf-row:not([data-dsf-dragging]),
+.dsf-modal[data-preview="true"] .dsf-note { visibility: hidden; }
+.dsf-modal[data-preview="true"] .dsf-dlg-body { overflow: hidden; }
+.dsf-row[data-dsf-dragging] {
+  background: color-mix(in srgb, var(--dsw-alias-bg-base) 94%, transparent);
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  border-radius: 14px; padding: 12px 14px; margin: 0 -14px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, .28);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+}
 .dsf-section { margin-top: 28px; }
 .dsf-section-head { margin-bottom: 4px; }
 .dsf-section-title { margin: 0; font-size: 13px; font-weight: 600; color: var(--dsw-alias-label-secondary); }
@@ -1639,23 +2127,50 @@ window.__ModuleLoader__.load({
 }
 .dsf-switch[data-on] .dsf-switch-thumb { transform: translateX(14px); }
 .dsf-switch:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
-.dsf-select-wrap { position: relative; display: inline-flex; align-items: center; }
-.dsf-select {
-  appearance: none; -webkit-appearance: none; height: 32px; padding: 0 30px 0 10px;
-  border: none; border-radius: var(--dsw-radius-md);
-  background: var(--dsw-alias-bg-module-platform); color: var(--dsw-alias-label-primary);
-  font: inherit; font-size: 13px; cursor: pointer;
+/* 灵动岛式选择器：收起是胶囊；展开后菜单悬浮在弹窗之上（fixed），从胶囊位置原地向四周展开；高亮用浅灰蓝 */
+.dsf-picker { position: relative; display: inline-flex; }
+.dsf-picker-btn {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-width: 136px; height: 34px; padding: 0 13px 0 15px; margin: 0;
+  border: none; border-radius: 17px; background: var(--dsf-island-bg);
+  color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; line-height: 1; cursor: pointer;
+  transition: background-color .15s ease;
 }
-@media (hover: hover) { .dsf-select:hover { background: var(--dsw-alias-interactive-bg-hover); } }
-.dsf-select:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
-.dsf-select-arrow { position: absolute; right: 10px; pointer-events: none; font-size: 10px; color: var(--dsw-alias-label-tertiary); }
+@media (hover: hover) {
+  .dsf-picker-btn:hover { background: color-mix(in srgb, var(--dsf-island-bg) 86%, var(--dsw-alias-label-primary)); }
+}
+.dsf-picker-btn:focus-visible { outline: 1px solid #a9c2dd; outline-offset: 2px; }
+.dsf-picker-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsf-picker-chevron { flex: none; color: var(--dsw-alias-label-tertiary); transition: transform .2s ease, color .2s ease; }
+.dsf-picker[data-open] .dsf-picker-chevron { transform: rotate(180deg); color: #a9c2dd; }
+.dsf-picker-pop {
+  position: fixed; left: 0; top: 0; width: 0; height: 0; overflow: hidden;
+  z-index: 80; visibility: hidden; opacity: 0; pointer-events: none;
+  border-radius: 17px; background: var(--dsf-island-bg);
+  transform-origin: center center;
+}
+.dsf-picker-inner { padding: 6px; display: flex; flex-direction: column; gap: 2px; opacity: 0; will-change: opacity, transform; }
+.dsf-picker-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  width: 100%; padding: 7px 10px; margin: 0; border: none; border-radius: 11px;
+  background: transparent; color: var(--dsw-alias-label-primary);
+  font: inherit; font-size: 13px; line-height: 1.5; text-align: left; white-space: nowrap; cursor: pointer;
+}
+@media (hover: hover) { .dsf-picker-option:hover { background: color-mix(in srgb, #a9c2dd 16%, transparent); } }
+.dsf-picker-option[data-active="true"] { background: color-mix(in srgb, #a9c2dd 16%, transparent); }
+.dsf-picker-option[data-selected="true"] { background: #a9c2dd; color: #10151c; font-weight: 600; }
+.dsf-picker-option[data-selected="true"][data-active="true"] { background: #b4cbe3; }
+.dsf-picker-option:focus-visible { outline: 1px solid #a9c2dd; outline-offset: -1px; }
+.dsf-picker-option-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dsf-picker-check { flex: none; width: 12px; text-align: center; font-size: 11px; line-height: 1; opacity: 0; }
+.dsf-picker-option[data-selected="true"] .dsf-picker-check { opacity: 1; }
 .dsf-slider { display: inline-flex; align-items: center; gap: 10px; }
 .dsf-slider-disabled { opacity: .45; pointer-events: none; }
 .dsf-wave { display: inline-flex; align-items: center; flex: none; width: 170px; height: 22px; cursor: pointer; border-radius: 8px; touch-action: none; }
 .dsf-wave:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
 .dsf-wave svg { display: block; width: 100%; height: 22px; overflow: visible; }
-.dsf-wave-base { stroke: var(--dsw-alias-border-l2); stroke-width: 2.5; stroke-linecap: round; }
-.dsf-wave-fill { fill: none; stroke: #a9c2dd; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.dsf-wave-base { stroke: rgba(169, 194, 221, .42); stroke-width: 2.4; stroke-linecap: round; }
+.dsf-wave-fill { fill: none; stroke: #a9c2dd; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 .dsf-wave-knob { fill: #a9c2dd; }
 .dsf-slider-value { min-width: 44px; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-secondary); }
 .dsf-color { display: inline-flex; align-items: center; gap: 8px; }
@@ -1694,7 +2209,12 @@ window.__ModuleLoader__.load({
 .dsf-foot-end { display: flex; align-items: center; gap: 10px; margin-top: 28px; }
 @media (max-width: 720px) {
   .dsf-row { flex-direction: column; align-items: stretch; gap: 8px; }
-  .dsf-page-inner { padding: 20px 16px 64px; }
+  .dsf-modal { padding: 12px; }
+  .dsf-dialog { width: 100%; height: 100%; border-radius: 16px; }
+  .dsf-dlg-head { padding: 16px 16px 0; }
+  .dsf-tabs { margin: 12px 16px 4px; max-width: calc(100% - 32px); }
+  .dsf-dlg-body { padding: 4px 16px 14px; }
+  .dsf-dlg-foot { padding: 10px 16px; flex-wrap: wrap; gap: 8px; }
 }
 `
 
@@ -1703,7 +2223,21 @@ window.__ModuleLoader__.load({
     const ZH = {
       'page.title': 'fish setting✨',
       'page.subtitle': 'DeepSeek 鱼缸 · 让鲸鱼在页面里游。下面所有改动立即生效。',
+      'tab.general': '总览',
+      'tab.school': '鱼群',
+      'tab.interact': '交互',
+      'tab.glass': '玻璃',
+      'tab.bg': '背景',
+      'tab.fish': '自定义鱼',
+      'dialog.close': '关闭',
+      'dialog.tabs': '设置分类',
+      'dialog.hint': '拖动滑杆时弹窗会变透明，只留下正在调的那一行，方便直接看页面效果；按 Esc 关闭。',
       'sec.general': '总览',
+      'sec.picker': '选择框动画',
+      'row.selectOpenMs': '展开时长',
+      'row.selectOpenMs.desc': '点开选择框时，从胶囊展开成列表的动画时长（80–900ms，默认 200ms）。',
+      'row.selectCloseMs': '弹回时长',
+      'row.selectCloseMs.desc': '选完或收起时，列表缩回胶囊的动画时长（80–900ms，默认 200ms）。',
       'row.master': '插件效果',
       'row.master.desc': '关掉后不再画鱼，也不影响页面点击。左侧栏底部的鱼按钮和这里是同一个开关。',
       'row.chat': '聊天时继续显示',
@@ -1742,7 +2276,8 @@ window.__ModuleLoader__.load({
       'glassColor.clear': '不设置',
       'glassColor.pick': '选择液态玻璃颜色',
       'row.glassWidth': '玻璃宽度',
-      'row.glassWidth.desc': '0% 与正文同宽，100% 铺满整个会话区；不会比正文更窄。',
+      'row.glassWidth.desc': '0% 与正文同宽，100% 铺满整个会话区；会避开右侧面板并始终跟着正文列，调窗口大小不会错位。',
+      'glass.hint': '玻璃只在聊天页显示；在空白主页打开本弹窗时看不到玻璃，去任意对话页再点 fish setting✨ 就能边调边看。',
       'sec.bg': '背景',
       'row.bg': '背景',
       'row.bg.desc': '铺满整个会话区域，空白主页与聊天页都生效；底部那条状态栏属于别的插件，壁纸不会画到它下面。',
@@ -1788,7 +2323,21 @@ window.__ModuleLoader__.load({
     const EN = {
       'page.title': 'fish setting✨',
       'page.subtitle': 'DeepSeek fish tank · whales swimming behind the page. Every change applies immediately.',
+      'tab.general': 'Overview',
+      'tab.school': 'School',
+      'tab.interact': 'Pointer',
+      'tab.glass': 'Glass',
+      'tab.bg': 'Background',
+      'tab.fish': 'Custom fish',
+      'dialog.close': 'Close',
+      'dialog.tabs': 'Setting sections',
+      'dialog.hint': 'While you drag a slider the dialog turns transparent and leaves only that row, so the page stays visible; Esc closes.',
       'sec.general': 'Overview',
+      'sec.picker': 'Select animation',
+      'row.selectOpenMs': 'Open duration',
+      'row.selectOpenMs.desc': 'How long the pill takes to expand into the list (80–900ms, default 200ms).',
+      'row.selectCloseMs': 'Collapse duration',
+      'row.selectCloseMs.desc': 'How long the list takes to shrink back into the pill (80–900ms, default 200ms).',
       'row.master': 'Plugin effects',
       'row.master.desc': 'When off, nothing is drawn and page clicks stay untouched. The whale button at the sidebar foot is the same switch.',
       'row.chat': 'Show while chatting',
@@ -1827,7 +2376,8 @@ window.__ModuleLoader__.load({
       'glassColor.clear': 'Unset',
       'glassColor.pick': 'Choose glass color',
       'row.glassWidth': 'Glass width',
-      'row.glassWidth.desc': '0% matches the text column; 100% fills the whole session area. It never gets narrower than the text.',
+      'row.glassWidth.desc': '0% matches the text column, 100% fills the conversation area; it follows the text column and stays clear of the right panel, so resizing keeps it aligned.',
+      'glass.hint': 'The glass only shows on conversation pages; open fish setting✨ from a chat to preview it live.',
       'sec.bg': 'Background',
       'row.bg': 'Background',
       'row.bg.desc': 'Both the blank New Session page and chat pages get the background; pair it with the frosted glass below to keep text readable.',
@@ -1912,11 +2462,51 @@ window.__ModuleLoader__.load({
           label: () => t('page.title'),
         }, NavIcon))
 
+        // 点侧栏「fish setting✨」时不切主面板，只打开设置弹窗；页面留在当前会话/主页，方便边调边看。
+        ctx.effect(() => {
+          const onClick = (event) => {
+            const target = event.target
+            if (!(target instanceof Element)) return
+            const button = target.closest('button, a, [role="menuitem"]')
+            if (button === null) return
+            const label = t('page.title')
+            const aria = button.getAttribute('aria-label')
+            const text = (button.textContent || '').trim()
+            if (aria === label || text === label) {
+              event.preventDefault()
+              event.stopPropagation()
+              event.stopImmediatePropagation()
+              uiStore.show()
+            }
+          }
+          document.addEventListener('click', onClick, true)
+          return () => { document.removeEventListener('click', onClick, true) }
+        }, 'dsh-deepseekfish: setting trigger')
+
+        ctx.slots.inject('shell.overlay', () => ctx.slots.register({
+          name: 'shell.overlay',
+          id: 'dsh-deepseekfish-setting',
+          order: 70,
+          locale: NS,
+        }, (props) => h(SettingsDialog, { ...props, t })))
+
+        // 兜底：若宿主仍把主面板切到 fish-setting（例如别处调用 selectPanel），
+        // 立刻切回会话并打开弹窗，避免空白主面板。
+        function FishSettingFallback() {
+          useEffect(() => {
+            uiStore.show()
+            try {
+              const layout = (typeof ctx.get === 'function' ? ctx.get('layout') : undefined) ?? ctx.layout
+              if (layout !== null && layout !== undefined && typeof layout.selectPanel === 'function') layout.selectPanel(null)
+            } catch { /* 旧版宿主没有可用的 layout 服务时忽略 */ }
+          }, [])
+          return null
+        }
+
         ctx.slots.inject('main', () => ctx.slots.register({
           name: 'main',
           key: 'fish-setting',
-          locale: NS,
-        }, SettingsPage))
+        }, FishSettingFallback))
       },
     }
   },
