@@ -1,6 +1,6 @@
 {
   "name": "dsh-deepseekfish",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": false,
   "description": "DeepSeek 鱼缸：空白新会话页养一群鲸鱼，支持自定义鱼图、游动姿态、背景、数量与大小、鼠标避让、喂食彩蛋，并在左栏附一个 fish setting✨ 设置页。",
   "type": "module",
