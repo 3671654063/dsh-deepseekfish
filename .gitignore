@@ -1,0 +1,4 @@
+node_modules/
+.dsh-memory/
+*.log
+.DS_Store
