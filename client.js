@@ -74,6 +74,19 @@ window.__ModuleLoader__.load({
       + '[role="dialog"], [role="menu"], [role="listbox"], [role="textbox"], [role="combobox"], '
       + '[role="menuitem"], [role="tab"], [data-composer-card]'
 
+    /**
+     * 关于页用的插件 logo（256×256 WebP 内嵌，约 12KB）：不依赖 Host 路由，刷新即生效。
+     * 插件列表里的图标仍由包里的 icon.svg 提供（同一张图，512px）；两处保持一致即可。
+     */
+    const LOGO_DATA_URL = 'data:image/webp;base64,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'
+
+    /** 关于页版本号的兜底值：优先走 Host 接口读 package.json；旧 Host 进程没有该接口时用它。 */
+    const FALLBACK_VERSION = '2.0.0'
+
+    /** GitHub / npm 品牌标（simple-icons 单色路径，viewBox 0 0 24 24）。 */
+    const GITHUB_PATH = 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12'
+    const NPM_PATH = 'M0 7.334v8h6.666v1.332H12v-1.332h12v-8H0zm6.666 6.664H5.334v-4H3.999v4H1.335V8.667H6.666v5.331zm4 0v1.336H8.001V8.667h5.334v5.332h-2.669v-.001zm12.001 0h-1.33v-4h-1.336v4h-1.335v-4h-1.33v4h-2.671V8.667h8.002v5.331zM10.665 10H12v2.667h-1.335V10z'
+
     /** 两种主题的调色板：深色底用亮鱼，浅色底用压深的鱼。 */
     const PALETTES = [
       { species: ['#4d6bfe', '#38c6ff', '#2fd3a4'], food: '#ffd56a', glow: 'rgba(255, 205, 90, 0.75)', water: 1 },
@@ -110,30 +123,34 @@ window.__ModuleLoader__.load({
 
     /* =============================== 设置存储 ============================= */
 
+    // 2.0.0 起：默认值 = 作者当前这套调好的样子（用户保存过的旧值仍保留，不会被覆盖）。
     const DEFAULTS = {
       master: true,
-      swim: 'band',
-      count: 24,
-      baseSize: 30,
-      spread: 30,
+      swim: 'off',
+      count: 30,
+      baseSize: 50,
+      spread: 20,
+      speed: 100,
+      fps: 40,
       avoid: true,
-      avoidDistance: 130,
+      avoidDistance: 120,
       chat: true,
       bg: 'gradient',
       bgFill: 'cover',
       bgOpacity: 100,
       glass: true,
-      glassBlur: 16,
-      glassTint: 26,
-      glassWidth: 0,
-      glassColor: '',
+      glassBlur: 19,
+      glassTint: 20,
+      glassWidth: 100,
+      glassShadow: 0,
+      glassColor: '#ffffff',
       selectOpenMs: 200,
       selectCloseMs: 200,
       useCustomFish: false,
     }
 
     const ENUMS = {
-      swim: ['band', 'wave', 'off'],
+      swim: ['band', 'wave', 'slide', 'off'],
       bg: ['none', 'gradient', 'image'],
       bgFill: ['cover', 'contain', 'repeat', 'stretch'],
     }
@@ -142,11 +159,14 @@ window.__ModuleLoader__.load({
       count: [4, 60],
       baseSize: [12, 64],
       spread: [0, 100],
+      speed: [20, 300],
+      fps: [0, 120],
       avoidDistance: [40, 320],
       bgOpacity: [0, 100],
       glassBlur: [0, 40],
       glassTint: [0, 60],
       glassWidth: [0, 100],
+      glassShadow: [0, 100],
       selectOpenMs: [80, 900],
       selectCloseMs: [80, 900],
     }
@@ -346,23 +366,31 @@ window.__ModuleLoader__.load({
       })
     }
 
-    /** 把用户图片缩到 192px 内，转成体积更小的 data URL；透明的 PNG/WebP 保留。 */
-    async function normalizeImage(file) {
+    /**
+     * 整理用户图片：鱼图标压到 192px 内；背景图要铺满整页，保留长边最多 2560px 的清晰度
+     * （旧版把背景也压到 192px，放大后整块发糊）。透明的 PNG/WebP 保留。
+     */
+    async function normalizeImage(file, kind) {
       const dataUrl = await readFileAsDataURL(file)
       const image = await loadElement(dataUrl)
-      const max = 192
+      const isBackground = kind === 'bg'
+      const max = isBackground ? 2560 : 192
+      const keepLimit = isBackground ? 3600000 : 120000
       const scale = Math.min(1, max / Math.max(image.width, image.height))
+      if (scale >= 1 && dataUrl.length < keepLimit) return { dataUrl, w: image.width, h: image.height }
       const width = Math.max(1, Math.round(image.width * scale))
       const height = Math.max(1, Math.round(image.height * scale))
-      if (scale >= 1 && dataUrl.length < 120000) return { dataUrl, w: image.width, h: image.height }
       const canvas = document.createElement('canvas')
       canvas.width = width
       canvas.height = height
       const context = canvas.getContext('2d')
       if (context === null) return { dataUrl, w: image.width, h: image.height }
+      context.imageSmoothingEnabled = true
+      context.imageSmoothingQuality = 'high'
       context.drawImage(image, 0, 0, width, height)
+      // 背景用更高质量（0.92）避免细节发糊；图标沿用 0.86 控制体积。
       let output = ''
-      try { output = canvas.toDataURL('image/webp', 0.86) } catch { output = '' }
+      try { output = canvas.toDataURL('image/webp', isBackground ? 0.92 : 0.86) } catch { output = '' }
       if (output.slice(0, 11) === 'data:image/') return { dataUrl: output, w: width, h: height }
       return { dataUrl, w: image.width, h: image.height }
     }
@@ -401,7 +429,7 @@ window.__ModuleLoader__.load({
         for (const file of selected) {
           if (!file || typeof file.type !== 'string' || file.type.slice(0, 6) !== 'image/') continue
           try {
-            const normalized = await normalizeImage(file)
+            const normalized = await normalizeImage(file, kind)
             if (normalized.dataUrl === '') continue
             const record = {
               id: 'img-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
@@ -416,6 +444,11 @@ window.__ModuleLoader__.load({
             await withStore('readwrite', (store) => store.put(record))
             await loadElement(record.dataUrl).then((image) => { imageElements.set(record.id, image) }).catch(() => {})
             if (kind === 'bg') {
+              const previous = imageStore.snapshot.bg
+              if (previous !== null && previous.id !== record.id) {
+                await withStore('readwrite', (store) => store.delete(previous.id))
+                imageElements.delete(previous.id)
+              }
               imageStore.publish({ bg: record })
               if (settingsStore.value.bg !== 'image') settingsStore.update({ bg: 'image' })
             }
@@ -522,6 +555,171 @@ window.__ModuleLoader__.load({
       return spriteSetCache
     }
 
+    /* ============================== 存档 / 导入导出 =============================== */
+
+    /**
+     * 存档格式：
+     *   { format: 'dsh-deepseekfish-archive', schema: N, plugin, pluginVersion, exportedAt,
+     *     settings: {...全部设置}, images: { fish: [...], bg: {...}|null } }
+     * 兼容策略（考虑以后插件变化）：
+     *  - format 固定标识 + schema 递增；新插件导出更高 schema 时旧插件会明确拒绝（提示升级），
+     *    不会把数据导入坏；旧存档导入新插件时，缺失的设置用默认值补齐、未知字段直接忽略，
+     *    新增图片种类/字段按需读取。schema 升级时在 parseArchive 里按版本逐级迁移。
+     *  - 图片记录只存 name/dataUrl/w/h/kind/flip，不存 id（导入时重新生成，避免与现有记录冲突）。
+     */
+    const ARCHIVE_FORMAT = 'dsh-deepseekfish-archive'
+    const ARCHIVE_SCHEMA = 1
+    const ARCHIVE_LIMITS = {
+      fish: 120,
+      imageChars: 8_000_000,
+      bgChars: 10_000_000,
+      totalChars: 32_000_000,
+      fileBytes: 24_000_000,
+      label: 180,
+    }
+
+    function newImageId() {
+      return 'img-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8)
+    }
+
+    function stampNow() {
+      const d = new Date()
+      const p = (n) => String(n).padStart(2, '0')
+      return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes())
+    }
+
+    function archiveImageRecord(record) {
+      return {
+        name: String(record.name || 'image').slice(0, ARCHIVE_LIMITS.label),
+        dataUrl: record.dataUrl,
+        w: record.w,
+        h: record.h,
+        kind: record.kind === 'bg' ? 'bg' : 'fish',
+        flip: record.kind === 'bg' ? false : record.flip !== false,
+      }
+    }
+
+    /** 生成当前插件的存档对象（设置 + 已导入图片）；version 仅供记录，可为空。 */
+    function buildArchive(version) {
+      const snapshot = imageStore.snapshot
+      return {
+        format: ARCHIVE_FORMAT,
+        schema: ARCHIVE_SCHEMA,
+        plugin: 'dsh-deepseekfish',
+        pluginVersion: typeof version === 'string' ? version : '',
+        exportedAt: new Date().toISOString(),
+        settings: { ...settingsStore.value },
+        images: {
+          fish: snapshot.list.filter((record) => record.kind !== 'bg').map(archiveImageRecord),
+          bg: snapshot.bg === null ? null : archiveImageRecord(snapshot.bg),
+        },
+      }
+    }
+
+    /** 校验并（必要时）迁移存档到当前 schema；返回 { settings, fish, bg }，失败抛 Error。 */
+    function parseArchive(raw) {
+      if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('不是有效的存档文件')
+      if (raw.format !== ARCHIVE_FORMAT) throw new Error('不是本插件导出的存档（format 不匹配）')
+      const schema = Number.isInteger(raw.schema) ? raw.schema : 1
+      if (schema < 1) throw new Error('存档的 schema 无效')
+      if (schema > ARCHIVE_SCHEMA) {
+        throw new Error('这个存档由更新版本的插件导出（schema ' + schema + '），请先升级插件再导入')
+      }
+      // 迁移入口：以后 schema 升级时在这里按版本逐级转换（目前只有 schema 1）。
+      const data = raw
+      const images = data.images !== null && typeof data.images === 'object' ? data.images : {}
+      const fishRaw = Array.isArray(images.fish) ? images.fish : []
+      if (fishRaw.length > ARCHIVE_LIMITS.fish) {
+        throw new Error('存档里的自定义鱼太多（上限 ' + ARCHIVE_LIMITS.fish + ' 张）')
+      }
+      const normalizeImage = (item, kind, maxChars) => {
+        if (item === null || typeof item !== 'object') return null
+        if (typeof item.dataUrl !== 'string' || item.dataUrl.slice(0, 11) !== 'data:image/') return null
+        if (item.dataUrl.length > maxChars) return null
+        return {
+          name: typeof item.name === 'string' ? item.name.slice(0, ARCHIVE_LIMITS.label) : 'image',
+          dataUrl: item.dataUrl,
+          w: Number.isFinite(item.w) ? Math.max(1, Math.round(item.w)) : 0,
+          h: Number.isFinite(item.h) ? Math.max(1, Math.round(item.h)) : 0,
+          kind,
+          flip: kind === 'fish' ? item.flip !== false : false,
+        }
+      }
+      const fish = fishRaw.map((item) => normalizeImage(item, 'fish', ARCHIVE_LIMITS.imageChars)).filter((item) => item !== null)
+      const bgRaw = images.bg === null || images.bg === undefined ? null : normalizeImage(images.bg, 'bg', ARCHIVE_LIMITS.bgChars)
+      const totalChars = fish.reduce((sum, item) => sum + item.dataUrl.length, 0) + (bgRaw === null ? 0 : bgRaw.dataUrl.length)
+      if (totalChars > ARCHIVE_LIMITS.totalChars) throw new Error('存档里的图片总大小超出上限')
+      const settingsIn = data.settings !== null && typeof data.settings === 'object' && !Array.isArray(data.settings) ? data.settings : {}
+      // 缺的设置用默认值补齐，未知设置/字段被忽略：旧存档可用，新插件加设置也兼容。
+      const settings = sanitizeSettings({ ...DEFAULTS, ...settingsIn })
+      if (fish.length === 0) settings.useCustomFish = false
+      if (bgRaw === null && settings.bg === 'image') settings.bg = 'gradient'
+      return { settings, fish, bg: bgRaw }
+    }
+
+    /** 把 parseArchive 的结果应用到本插件：图片库整体替换 + 设置整体替换。 */
+    async function applyArchive(parsed) {
+      const fishRecords = parsed.fish.map((item) => ({ id: newImageId(), ...item }))
+      const bgRecord = parsed.bg === null ? null : { id: newImageId(), ...parsed.bg }
+      await withStore('readwrite', (store) => store.clear())
+      await withStore('readwrite', (store) => {
+        for (const record of fishRecords) store.put(record)
+        if (bgRecord !== null) store.put(bgRecord)
+        return undefined
+      })
+      imageElements.clear()
+      for (const record of fishRecords) {
+        await loadElement(record.dataUrl).then((image) => { imageElements.set(record.id, image) }).catch(() => {})
+      }
+      if (bgRecord !== null) {
+        await loadElement(bgRecord.dataUrl).then((image) => { imageElements.set(bgRecord.id, image) }).catch(() => {})
+      }
+      imageSpriteCache.clear()
+      spriteSetCache = { version: '', list: [] }
+      imageStore.publish({ list: fishRecords, bg: bgRecord, loading: false })
+      settingsStore.update(parsed.settings)
+    }
+
+    function readArchiveFile(file) {
+      if (file === undefined || file === null) return Promise.reject(new Error('没有选择文件'))
+      if (file.size > ARCHIVE_LIMITS.fileBytes) return Promise.reject(new Error('存档文件太大（上限约 24MB）'))
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => {
+          try {
+            resolve(JSON.parse(String(reader.result || '')))
+          } catch {
+            reject(new Error('存档文件不是合法的 JSON'))
+          }
+        }
+        reader.onerror = () => reject(new Error('读取存档文件失败'))
+        reader.readAsText(file)
+      })
+    }
+
+    /** 导出并触发浏览器下载；返回生成的存档对象。 */
+    async function exportArchiveDownload() {
+      let version = ''
+      try {
+        const response = await fetch('/dsh-deepseekfish/api/about', { cache: 'no-store' })
+        if (response.ok) {
+          const data = await response.json()
+          if (data !== null && typeof data.version === 'string') version = data.version
+        }
+      } catch { /* 旧 Host 没有该接口时版本号留空即可 */ }
+      const archive = buildArchive(version)
+      const blob = new Blob([JSON.stringify(archive, null, 2)], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'dsh-deepseekfish-archive-' + stampNow() + '.json'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500)
+      return archive
+    }
+
     /* ============================== 台词与配色 =========================== */
 
     const phrasePicker = { last: -1 }
@@ -568,25 +766,42 @@ window.__ModuleLoader__.load({
       blob(width * 0.52, height * 0.5, Math.max(width, height) * 0.34, 'rgba(47, 211, 164, ' + (0.05 * strength) + ')')
     }
 
-    function drawImageFill(target, image, fill, width, height) {
-      const widthRatio = width / image.width
-      const heightRatio = height / image.height
+    /**
+     * 背景图填充：
+     * - cover   按比例放大到盖满，居中裁掉多余部分
+     * - contain 整张图完整显示，空出的地方垫一层主题水色渐变（不再留透明条）
+     * - repeat  大图先缩到“舞台短边的一半”再平铺（保证看得出重复）；小图按原始像素平铺
+     * - stretch 强行拉满，可能变形
+     */
+    function drawImageFill(target, image, fill, width, height, strength) {
+      const imageWidth = image.naturalWidth || image.width
+      const imageHeight = image.naturalHeight || image.height
+      if (imageWidth <= 0 || imageHeight <= 0) return
+      const widthRatio = width / imageWidth
+      const heightRatio = height / imageHeight
       if (fill === 'stretch') {
         target.drawImage(image, 0, 0, width, height)
         return
       }
       if (fill === 'repeat') {
-        const pattern = target.createPattern(image, 'repeat')
-        if (pattern !== null) {
-          target.fillStyle = pattern
-          target.fillRect(0, 0, width, height)
+        const scale = Math.min(1, (Math.min(width, height) * 0.5) / Math.max(imageWidth, imageHeight))
+        const tileWidth = Math.max(1, imageWidth * scale)
+        const tileHeight = Math.max(1, imageHeight * scale)
+        for (let y = 0; y < height; y += tileHeight) {
+          for (let x = 0; x < width; x += tileWidth) {
+            // 多画 0.5px，避免相邻平铺块之间出现细缝。
+            target.drawImage(image, x, y, tileWidth + 0.5, tileHeight + 0.5)
+          }
         }
         return
       }
       const scale = fill === 'contain' ? Math.min(widthRatio, heightRatio) : Math.max(widthRatio, heightRatio)
-      const drawWidth = image.width * scale
-      const drawHeight = image.height * scale
-      target.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight)
+      const drawWidth = imageWidth * scale
+      const drawHeight = imageHeight * scale
+      const drawX = (width - drawWidth) / 2
+      const drawY = (height - drawHeight) / 2
+      if (fill === 'contain') drawGradientFill(target, width, height, strength ?? 1)
+      target.drawImage(image, drawX, drawY, drawWidth, drawHeight)
     }
 
     /* ============================== 场景渲染器 =========================== */
@@ -607,9 +822,9 @@ window.__ModuleLoader__.load({
       let width = 0
       let height = 0
       let ratio = 1
+      let bgRatio = 1
       let palette = 0
       let sprites = { version: '', list: [] }
-      let background = null
       let backgroundKey = ''
       let frame = 0
       let lastPaint = 0
@@ -618,11 +833,18 @@ window.__ModuleLoader__.load({
       let pointerX = -1e5
       let pointerY = -1e5
       let pointerMovedAt = 0
+      let nextIdleBubble = 0
       let disposed = false
+
+      /** 鱼的移动速度倍率（settings.speed，100% 为默认，范围 20–300%）。 */
+      function speedFactor() {
+        const raw = Number(options.settings().speed)
+        return clamp(Number.isFinite(raw) ? raw / 100 : 1, 0.2, 3)
+      }
 
       function makeFish() {
         const angle = Math.random() * Math.PI * 2
-        const speed = random(12, 26)
+        const speed = random(12, 26) * speedFactor()
         return {
           factor: Math.random(),
           spriteIndex: 0,
@@ -657,32 +879,39 @@ window.__ModuleLoader__.load({
         return settings.bg + '|' + settings.bgFill + '|' + settings.bgOpacity + '|' + options.backgroundKey() + '|' + palette
       }
 
+      /**
+       * 背景画在单独一张静态画布（底下那层）上：只有背景设置/尺寸/主题变化时才重画，
+       * 鱼那层每帧只画鱼，不再整张重铺背景，省掉每帧一次全画布底图合成。
+       */
       function bakeBackground() {
         const signature = backgroundSignature()
         if (signature === backgroundKey) return
         backgroundKey = signature
         const settings = options.settings()
-        if (settings.bg === 'none' || width <= 0 || height <= 0) { background = null; return }
-        const target = document.createElement('canvas')
-        target.width = Math.max(1, canvas.width)
-        target.height = Math.max(1, canvas.height)
+        const target = options.backdrop ? options.backdrop() : null
+        if (target === null) return
         const painter = target.getContext('2d')
-        if (painter === null) { background = null; return }
+        if (painter === null) return
+        painter.setTransform(1, 0, 0, 1, 0, 0)
+        painter.clearRect(0, 0, target.width, target.height)
+        if (settings.bg === 'none' || width <= 0 || height <= 0) return
         const strength = PALETTES[palette].water
+        const opacity = clamp(settings.bgOpacity / 100, 0, 1)
+        painter.imageSmoothingEnabled = true
+        painter.imageSmoothingQuality = 'high'
         painter.scale(target.width / width, target.height / height)
+        painter.globalAlpha = opacity
         if (settings.bg === 'gradient') {
           drawGradientFill(painter, width, height, strength)
         } else {
           const record = options.bgImage()
           if (record !== null && record.image !== null && record.image.complete) {
-            painter.globalAlpha = settings.bgOpacity / 100
-            drawImageFill(painter, record.image, settings.bgFill, width, height)
-            painter.globalAlpha = 1
+            drawImageFill(painter, record.image, settings.bgFill, width, height, strength)
           } else {
             drawGradientFill(painter, width, height, strength * 0.8)
           }
         }
-        background = target
+        painter.globalAlpha = 1
       }
 
       function drawFish(item, now, alpha) {
@@ -696,8 +925,9 @@ window.__ModuleLoader__.load({
         context.save()
         context.globalAlpha = alpha
         context.translate(item.x + size / 2, item.y + size / 2)
-        context.scale(item.facing, 1)
-        if (mode === 'off') {
+        // “平移”姿态：不左右翻转，保持固定朝向在页面里滑动。
+        context.scale(mode === 'slide' ? 1 : item.facing, 1)
+        if (mode === 'off' || mode === 'slide') {
           context.drawImage(sprite, -size / 2, -size / 2, size, size)
         } else if (mode === 'wave') {
           const sourceWidth = sprite.width / STRIPS
@@ -723,7 +953,6 @@ window.__ModuleLoader__.load({
         if (width <= 0 || height <= 0) return
         context.clearRect(0, 0, width, height)
         const chat = options.chatMode()
-        if (background !== null) context.drawImage(background, 0, 0, width, height)
         if (!chat) {
           for (const ripple of ripples) {
             context.beginPath()
@@ -760,6 +989,7 @@ window.__ModuleLoader__.load({
 
       function update(dt, now) {
         const settings = options.settings()
+        const k = speedFactor()
         const set = options.sprites(palette)
         if (set.version !== sprites.version) {
           sprites = set
@@ -795,21 +1025,21 @@ window.__ModuleLoader__.load({
           const size = sizeOf(item)
           const centerX = item.x + size / 2
           const centerY = item.y + size / 2
-          let ax = Math.cos(item.angle) * 26
-          let ay = Math.sin(item.angle) * 26
+          let ax = Math.cos(item.angle) * 26 * k
+          let ay = Math.sin(item.angle) * 26 * k
           item.angle += (Math.random() - 0.5) * 1.4 * dt
           const margin = 34
-          if (centerX < margin) ax += (margin - centerX) * 7
-          else if (centerX > width - margin) ax -= (centerX - (width - margin)) * 7
-          if (centerY < margin) ay += (margin - centerY) * 7
-          else if (centerY > height - margin) ay -= (centerY - (height - margin)) * 7
+          if (centerX < margin) ax += (margin - centerX) * 7 * k
+          else if (centerX > width - margin) ax -= (centerX - (width - margin)) * 7 * k
+          if (centerY < margin) ay += (margin - centerY) * 7 * k
+          else if (centerY > height - margin) ay -= (centerY - (height - margin)) * 7 * k
           if (avoid && !pointerNearFood) {
             const awayX = centerX - pointerX
             const awayY = centerY - pointerY
             const away = awayX * awayX + awayY * awayY
             if (away < avoidDistance * avoidDistance) {
               const distance = Math.max(Math.sqrt(away), 1)
-              const push = (1 - distance / avoidDistance) * 950
+              const push = (1 - distance / avoidDistance) * 950 * k
               ax += (awayX / distance) * push
               ay += (awayY / distance) * push
               item.panicUntil = now + 600
@@ -817,8 +1047,8 @@ window.__ModuleLoader__.load({
           }
           if (Math.random() < 0.05 * dt * 60) {
             const dart = Math.random() * Math.PI * 2
-            item.vx += Math.cos(dart) * 120
-            item.vy += Math.sin(dart) * 120
+            item.vx += Math.cos(dart) * 120 * k
+            item.vy += Math.sin(dart) * 120 * k
             item.panicUntil = now + 600
           }
           let nearest = null
@@ -837,7 +1067,7 @@ window.__ModuleLoader__.load({
             if (distance < 12) {
               eatFood(item, nearest)
             } else {
-              const pull = 240 + (1 - distance / ATTRACT) * 240
+              const pull = (240 + (1 - distance / ATTRACT) * 240) * k
               ax += ((nearest.x - centerX) / distance) * pull
               ay += ((nearest.y - centerY) / distance) * pull
             }
@@ -845,7 +1075,7 @@ window.__ModuleLoader__.load({
           item.vx += ax * dt
           item.vy += ay * dt
           const speed = Math.sqrt(item.vx * item.vx + item.vy * item.vy)
-          const limit = now < item.panicUntil ? 190 : 48
+          const limit = (now < item.panicUntil ? 190 : 48) * k
           if (speed > limit) {
             item.vx = (item.vx / speed) * limit
             item.vy = (item.vy / speed) * limit
@@ -854,9 +1084,24 @@ window.__ModuleLoader__.load({
           item.y += item.vy * dt
           item.x = clamp(item.x, -size * 0.25, Math.max(0, width - size * 0.75))
           item.y = clamp(item.y, -size * 0.25, Math.max(0, height - size * 0.75))
-          const target = item.vx >= 0 ? -1 : 1
-          item.facing += (target - item.facing) * Math.min(1, dt * 9)
-          if (Math.abs(item.facing) < 0.06) item.facing = item.facing < 0 ? -0.06 : 0.06
+          if (settings.swim !== 'slide') {
+            const target = item.vx >= 0 ? -1 : 1
+            item.facing += (target - item.facing) * Math.min(1, dt * 9)
+            if (Math.abs(item.facing) < 0.06) item.facing = item.facing < 0 ? -0.06 : 0.06
+          }
+        }
+        // 主页的 DS 鱼隔一段随机时间自己冒一句台词（和喂食彩蛋各自独立）。
+        // 首次 32–52s 后，之后每 45–90s 冒一次；聊天页不冒，避免打扰阅读。
+        if (!options.chatMode() && typeof options.onBubble === 'function') {
+          if (nextIdleBubble === 0) nextIdleBubble = now + random(32000, 52000)
+          else if (now >= nextIdleBubble) {
+            nextIdleBubble = now + random(45000, 90000)
+            if (fish.length > 0) {
+              const item = fish[Math.floor(Math.random() * fish.length)]
+              const size = sizeOf(item)
+              options.onBubble(pickPhrase(), item.x + size / 2, item.y + size / 2)
+            }
+          }
         }
       }
 
@@ -864,7 +1109,12 @@ window.__ModuleLoader__.load({
         frame = 0
         if (disposed) return
         if (document.hidden) return
-        const interval = slowFrames > 20 ? 50 : 33
+        // settings.fps：0 = 自动（聊天页 25fps、主页 30fps、卡顿自动降帧）；1–120 = 固定上限帧率。
+        // 固定档不再自动降帧，避免和用户设定的值打架。
+        const wanted = options.settings().fps || 0
+        const interval = wanted > 0
+          ? Math.max(8, Math.round(1000 / wanted))
+          : (slowFrames > 20 ? 60 : (options.chatMode() ? 40 : 33))
         if (now - lastPaint >= interval) {
           const dt = clamp((now - lastNow) / 1000, 0.001, 0.08)
           lastNow = now
@@ -892,7 +1142,9 @@ window.__ModuleLoader__.load({
 
       function resize() {
         const rect = canvas.getBoundingClientRect()
-        ratio = Math.min(2, window.devicePixelRatio || 1)
+        const dpr = window.devicePixelRatio || 1
+        // 鱼层：聊天页只当背景，1× 就够（省一半以上像素）；主页保持 1.5×。
+        ratio = Math.min(options.chatMode() ? 1 : 1.5, dpr)
         width = Math.max(0, Math.round(rect.width))
         height = Math.max(0, Math.round(rect.height))
         const physicalWidth = Math.max(1, Math.round(width * ratio))
@@ -902,6 +1154,17 @@ window.__ModuleLoader__.load({
           canvas.height = physicalHeight
         }
         context.setTransform(ratio, 0, 0, ratio, 0, 0)
+        // 背景层保持 2× 以内的清晰度（壁纸不糊）。
+        const backdrop = options.backdrop ? options.backdrop() : null
+        if (backdrop !== null) {
+          bgRatio = Math.min(2, dpr)
+          const bw = Math.max(1, Math.round(width * bgRatio))
+          const bh = Math.max(1, Math.round(height * bgRatio))
+          if (backdrop.width !== bw || backdrop.height !== bh) {
+            backdrop.width = bw
+            backdrop.height = bh
+          }
+        }
         if (width <= 0 || height <= 0) return
         palette = readBackgroundLuminance(canvas) > 0.55 ? 1 : 0
         backgroundKey = ''
@@ -1047,6 +1310,7 @@ window.__ModuleLoader__.load({
       const hero = props.hero === true
       const visible = settings.master && (hero || settings.chat)
       const canvasRef = useRef(null)
+      const bgCanvasRef = useRef(null)
       const handleRef = useRef(null)
       const bubbleTimer = useRef(0)
       const [bubble, setBubble] = useState(null)
@@ -1069,6 +1333,7 @@ window.__ModuleLoader__.load({
         const handle = attachScene(canvas, {
           settings: () => settingsStore.value,
           chatMode: () => !hero,
+          backdrop: () => bgCanvasRef.current,
           sprites: (paletteIndex) => spriteSet(paletteIndex),
           bgImage: () => {
             const record = imageStore.snapshot.bg
@@ -1138,9 +1403,10 @@ window.__ModuleLoader__.load({
         const luminance = match === null ? 0 : (0.2126 * Number(match[1]) + 0.7152 * Number(match[2]) + 0.0722 * Number(match[3])) / 255
         layerRef.current.style.setProperty('--dsf-glass-ink', luminance > 0.5 ? '#0b0e13' : '#f6f7f9')
       }, [visible, settings.glassColor])
-      // 玻璃板：逐帧按聊天页“正文列”和滚动区实测位置来放，不再按固定宽度硬画。
+      // 玻璃板：按聊天页“正文列”和滚动区实测位置来放，不再按固定宽度硬画。
       // 正文列会被右侧面板（--dsh-chat-end-inset）、滚动条宽度、用户自定义正文宽度影响，
-      // 所以每次都用 getBoundingClientRect 算中心与可用空间，窗口/面板怎么变都能对齐。
+      // 所以都用 getBoundingClientRect 算中心与可用空间；只在布局变化时重测（不再逐帧轮询，
+      // 避免每帧强制回流；ResizeObserver 默认看 content-box，padding 变化也会触发）。
       useEffect(() => {
         if (!visible || hero || settings.glass !== true) return
         const layer = layerRef.current
@@ -1208,21 +1474,40 @@ window.__ModuleLoader__.load({
             layer.style.setProperty('--dsf-glass-bottom', bottom + 'px')
           }
         }
-        const tick = () => { measure(); frame = window.requestAnimationFrame(tick) }
+        // 布局变化时合并到下一帧测一次；消息流式输出/输入框变高/右侧面板开合都会触发 ResizeObserver。
+        const schedule = () => {
+          if (frame !== 0) return
+          frame = window.requestAnimationFrame(() => { frame = 0; measure() })
+        }
+        const observer = new ResizeObserver(schedule)
+        observer.observe(body)
+        const scrollEl = body.querySelector('[data-conversation-scroll]')
+        if (scrollEl !== null && scrollEl !== body) observer.observe(scrollEl)
+        const cardEl = body.querySelector('[data-composer-card]')
+        if (cardEl !== null) observer.observe(cardEl)
+        window.addEventListener('resize', schedule)
+        // 刚进聊天页时右侧面板/输入框可能晚一拍挂好，补两次轻量测量即可。
+        const late1 = window.setTimeout(schedule, 120)
+        const late2 = window.setTimeout(schedule, 600)
         measure()
-        frame = window.requestAnimationFrame(tick)
-        window.addEventListener('resize', measure)
+        schedule()
         return () => {
-          window.cancelAnimationFrame(frame)
-          window.removeEventListener('resize', measure)
+          if (frame !== 0) window.cancelAnimationFrame(frame)
+          observer.disconnect()
+          window.removeEventListener('resize', schedule)
+          window.clearTimeout(late1)
+          window.clearTimeout(late2)
           layer.style.removeProperty('--dsf-glass-bottom')
           glass.style.removeProperty('left')
           glass.style.removeProperty('width')
         }
-      }, [visible, hero, settings.glass])
+      }, [visible, hero, settings.glass, settings.glassWidth])
 
       const glass = visible && !hero && settings.glass === true
       return h('div', { className: 'dsf-layer', onClick, ref: layerRef },
+        visible
+          ? h('canvas', { ref: bgCanvasRef, className: 'dsf-bgcanvas', 'aria-hidden': true, 'data-dsh-deepseekfish-bg': '' })
+          : null,
         visible
           ? h('canvas', { ref: canvasRef, className: 'dsf-canvas', 'aria-hidden': true, 'data-dsh-deepseekfish': '' })
           : null,
@@ -1235,6 +1520,7 @@ window.__ModuleLoader__.load({
             style: {
               '--dsf-glass-blur': settings.glassBlur + 'px',
               '--dsf-glass-tint': String(settings.glassTint),
+              '--dsf-glass-shadow-alpha': (0.36 * settings.glassShadow / 100).toFixed(3),
             },
           })
           : null,
@@ -1276,7 +1562,16 @@ window.__ModuleLoader__.load({
     /** 左栏新入口的图标。 */
     function NavIcon(props) {
       const size = typeof props.size === 'number' ? props.size : 18
-      return h(WhaleIcon, { size, className: 'dsf-nav' })
+      // 侧栏「fish setting✨」的图标换成像素风插件 logo（与贪吃鱼按钮同一个图）。
+      return h('img', {
+        src: LOGO_PX,
+        width: size,
+        height: size,
+        alt: '',
+        draggable: false,
+        className: 'dsf-nav dsf-nav-logo',
+        'aria-hidden': true,
+      })
     }
 
     /* ------------------------------- 设置零件 ------------------------------ */
@@ -1343,7 +1638,6 @@ window.__ModuleLoader__.load({
         pop.style.width = at('width').toFixed(2) + 'px'
         pop.style.height = at('height').toFixed(2) + 'px'
         pop.style.backgroundColor = 'color-mix(in srgb, var(--dsf-pop-bg) ' + Math.round(p * 100) + '%, var(--dsf-island-bg))'
-        pop.style.boxShadow = '0 ' + (16 * p).toFixed(1) + 'px ' + (44 * p).toFixed(1) + 'px rgba(0, 0, 0, ' + (0.34 * p).toFixed(3) + '), 0 ' + (2 * p).toFixed(1) + 'px ' + (8 * p).toFixed(1) + 'px rgba(0, 0, 0, ' + (0.22 * p).toFixed(3) + ')'
         if (trigger !== null) {
           trigger.style.opacity = Math.max(0, Math.min(1, (0.3 - p) / 0.3)).toFixed(3)
           trigger.style.pointerEvents = p >= 0.3 ? 'none' : ''
@@ -1400,7 +1694,6 @@ window.__ModuleLoader__.load({
           pop.style.width = ''
           pop.style.height = ''
           pop.style.backgroundColor = ''
-          pop.style.boxShadow = ''
         }
         geoRef.current = null
       }
@@ -1680,6 +1973,7 @@ window.__ModuleLoader__.load({
           'aria-valuemin': min,
           'aria-valuemax': max,
           'aria-valuenow': value,
+          'aria-valuetext': typeof props.format === 'function' ? props.format(value) : String(value) + (props.unit || ''),
           'aria-disabled': disabled ? 'true' : undefined,
           onPointerDown,
           onPointerMove,
@@ -1695,7 +1989,7 @@ window.__ModuleLoader__.load({
               : null,
             wave === '' ? null : h('path', { d: wave, className: 'dsf-wave-fill' }),
             h('circle', { cx: knobX, cy: centerY, r: WAVE_KNOB_R, className: 'dsf-wave-knob' }))),
-        h('span', { className: 'dsf-slider-value' }, String(value) + (props.unit || '')))
+        h('span', { className: 'dsf-slider-value' }, typeof props.format === 'function' ? props.format(value) : String(value) + (props.unit || '')))
     }
 
     /** 颜色选择：未设置时显示“自动”，选了颜色后可一键清除回自动。 */
@@ -1724,6 +2018,7 @@ window.__ModuleLoader__.load({
       { id: 'glass', label: 'tab.glass' },
       { id: 'bg', label: 'tab.bg' },
       { id: 'fish', label: 'tab.fish' },
+      { id: 'about', label: 'tab.about' },
     ]
 
     /** 设置弹窗：浮在当前页面之上；拖动滑杆时只保留被拖的那一行，方便直接看页面效果。 */
@@ -1734,9 +2029,33 @@ window.__ModuleLoader__.load({
       const ui = useUi()
       const fishInput = useRef(null)
       const bgInput = useRef(null)
+      const archiveInputRef = useRef(null)
       const dialogRef = useRef(null)
       const [busy, setBusy] = useState(false)
+      const [version, setVersion] = useState(FALLBACK_VERSION)
+      const [archiveBusy, setArchiveBusy] = useState(false)
+      const [archivePending, setArchivePending] = useState(null)
+      const [archiveNotice, setArchiveNotice] = useState(null)
       const open = ui.open
+
+      // 关于页：版本号实时从 Host 读 package.json（不在前端写死）；打不开接口时显示 …。
+      useEffect(() => {
+        if (!open || ui.tab !== 'about') return
+        let alive = true
+        fetch('/dsh-deepseekfish/api/about', { cache: 'no-store' })
+          .then((response) => (response.ok ? response.json() : null))
+          .then((data) => {
+            if (alive && data !== null && typeof data.version === 'string' && data.version !== '') setVersion(data.version)
+          })
+          .catch(() => {})
+        return () => { alive = false }
+      }, [open, ui.tab])
+
+      // 调试 / 自动化测试用：存档的导出、校验、导入（不影响正常使用）。
+      useEffect(() => {
+        window.__dsfArchive = { build: buildArchive, parse: parseArchive, apply: applyArchive, exportDownload: exportArchiveDownload, readFile: readArchiveFile }
+        return () => { delete window.__dsfArchive }
+      }, [])
 
       useEffect(() => {
         if (!open) return
@@ -1769,6 +2088,61 @@ window.__ModuleLoader__.load({
         try { await imageStore.add(selected, kind) } finally { setBusy(false) }
       }, [])
 
+      const exportArchive = async () => {
+        if (archiveBusy) return
+        setArchiveBusy(true)
+        setArchiveNotice(null)
+        try {
+          const archive = await exportArchiveDownload()
+          setArchiveNotice({
+            kind: 'ok',
+            text: t('archive.exported')
+              .replace('{fish}', String(archive.images.fish.length))
+              .replace('{bg}', archive.images.bg === null ? '0' : '1'),
+          })
+        } catch (error) {
+          setArchiveNotice({ kind: 'error', text: t('archive.exportFailed') + '：' + (error instanceof Error ? error.message : String(error)) })
+        } finally {
+          setArchiveBusy(false)
+        }
+      }
+
+      const onArchiveFile = async (event) => {
+        const input = event.currentTarget
+        const file = input.files && input.files[0] ? input.files[0] : null
+        if (input !== null) input.value = ''
+        if (file === null) return
+        setArchiveNotice(null)
+        setArchivePending(null)
+        try {
+          const raw = await readArchiveFile(file)
+          const parsed = parseArchive(raw)
+          setArchivePending({ fileName: file.name, parsed })
+        } catch (error) {
+          setArchiveNotice({ kind: 'error', text: t('archive.importFailed') + '：' + (error instanceof Error ? error.message : String(error)) })
+        }
+      }
+
+      const confirmArchive = async () => {
+        if (archivePending === null || archiveBusy) return
+        setArchiveBusy(true)
+        try {
+          const parsed = archivePending.parsed
+          await applyArchive(parsed)
+          setArchivePending(null)
+          setArchiveNotice({
+            kind: 'ok',
+            text: t('archive.imported')
+              .replace('{fish}', String(parsed.fish.length))
+              .replace('{bg}', parsed.bg === null ? '0' : '1'),
+          })
+        } catch (error) {
+          setArchiveNotice({ kind: 'error', text: t('archive.importFailed') + '：' + (error instanceof Error ? error.message : String(error)) })
+        } finally {
+          setArchiveBusy(false)
+        }
+      }
+
       const onDrop = (kind) => (event) => {
         event.preventDefault()
         event.stopPropagation()
@@ -1779,6 +2153,8 @@ window.__ModuleLoader__.load({
 
       const bgOn = settings.bg !== 'none'
       const bgRecord = images.bg
+      // 旧版把背景图压到 192px；长边不超过 192 的基本就是被压过的老图，提示重新选择。
+      const bgLowRes = bgRecord !== null && Math.max(bgRecord.w || 0, bgRecord.h || 0) <= 192
       const active = TABS.some((tab) => tab.id === ui.tab) ? ui.tab : 'general'
 
       if (!open) return null
@@ -1796,7 +2172,25 @@ window.__ModuleLoader__.load({
             h(Row, { rowId: 'selectOpenMs', title: t('row.selectOpenMs'), desc: t('row.selectOpenMs.desc') },
               h(Slider, { value: settings.selectOpenMs, min: 80, max: 900, step: 10, onChange: (value) => settingsStore.update({ selectOpenMs: value }), label: t('row.selectOpenMs'), unit: 'ms' })),
             h(Row, { rowId: 'selectCloseMs', title: t('row.selectCloseMs'), desc: t('row.selectCloseMs.desc') },
-              h(Slider, { value: settings.selectCloseMs, min: 80, max: 900, step: 10, onChange: (value) => settingsStore.update({ selectCloseMs: value }), label: t('row.selectCloseMs'), unit: 'ms' })))),
+              h(Slider, { value: settings.selectCloseMs, min: 80, max: 900, step: 10, onChange: (value) => settingsStore.update({ selectCloseMs: value }), label: t('row.selectCloseMs'), unit: 'ms' }))),
+          h(Section, { title: t('sec.archive') },
+            h(Row, { rowId: 'archive', title: t('row.archive'), desc: t('row.archive.desc') },
+              h('span', { className: 'dsf-inline' },
+                h('button', { type: 'button', className: 'dsf-btn', disabled: archiveBusy || undefined, onClick: () => { void exportArchive() } }, t('archive.export')),
+                h('button', { type: 'button', className: 'dsf-btn', disabled: archiveBusy || undefined, onClick: () => { archiveInputRef.current?.click() } }, t('archive.import')))),
+            archivePending !== null
+              ? h('div', { className: 'dsf-archive-confirm' },
+                h('p', { className: 'dsf-note' }, t('archive.confirm')
+                  .replace('{name}', archivePending.fileName)
+                  .replace('{fish}', String(archivePending.parsed.fish.length))
+                  .replace('{bg}', archivePending.parsed.bg === null ? '0' : '1')),
+                h('span', { className: 'dsf-inline' },
+                  h('button', { type: 'button', className: 'dsf-btn', disabled: archiveBusy || undefined, onClick: () => { void confirmArchive() } }, t('archive.confirmYes')),
+                  h('button', { type: 'button', className: 'dsf-btn dsf-btn-quiet', disabled: archiveBusy || undefined, onClick: () => { setArchivePending(null) } }, t('archive.cancel'))))
+              : null,
+            archiveNotice !== null
+              ? h('p', { className: 'dsf-note' + (archiveNotice.kind === 'error' ? ' dsf-note-warn' : ''), 'data-kind': archiveNotice.kind }, archiveNotice.text)
+              : null)),
         school: h('div', { className: 'dsf-tabpane' },
           h(Section, { title: t('sec.swim') },
             h(Row, { rowId: 'swim', title: t('row.swim'), desc: t('row.swim.desc') },
@@ -1807,8 +2201,21 @@ window.__ModuleLoader__.load({
                 options: [
                   { value: 'band', label: t('swim.band') },
                   { value: 'wave', label: t('swim.wave') },
+                  { value: 'slide', label: t('swim.slide') },
                   { value: 'off', label: t('swim.off') },
                 ],
+              })),
+            h(Row, { rowId: 'speed', title: t('row.speed'), desc: t('row.speed.desc') },
+              h(Slider, { value: settings.speed, min: 20, max: 300, step: 5, onChange: (value) => settingsStore.update({ speed: value }), label: t('row.speed'), unit: '%' })),
+            h(Row, { rowId: 'fps', title: t('row.fps'), desc: t('row.fps.desc') },
+              h(Slider, {
+                value: settings.fps,
+                min: 0,
+                max: 120,
+                step: 1,
+                label: t('row.fps'),
+                format: (value) => value === 0 ? t('fps.auto') : value + 'fps',
+                onChange: (value) => settingsStore.update({ fps: value }),
               })),
             h(Row, { rowId: 'count', title: t('row.count'), desc: t('row.count.desc') },
               h(Slider, { value: settings.count, min: 4, max: 60, onChange: (value) => settingsStore.update({ count: value }), label: t('row.count'), unit: '' })),
@@ -1840,6 +2247,8 @@ window.__ModuleLoader__.load({
               })) : null,
             settings.glass ? h(Row, { rowId: 'glassWidth', title: t('row.glassWidth'), desc: t('row.glassWidth.desc') },
               h(Slider, { value: settings.glassWidth, min: 0, max: 100, onChange: (value) => settingsStore.update({ glassWidth: value }), label: t('row.glassWidth'), unit: '%' })) : null,
+            settings.glass ? h(Row, { rowId: 'glassShadow', title: t('row.glassShadow'), desc: t('row.glassShadow.desc') },
+              h(Slider, { value: settings.glassShadow, min: 0, max: 100, step: 5, onChange: (value) => settingsStore.update({ glassShadow: value }), label: t('row.glassShadow'), unit: '%' })) : null,
             h('p', { className: 'dsf-note' }, t('glass.hint')))),
         bg: h('div', { className: 'dsf-tabpane' },
           h(Section, { title: t('sec.bg') },
@@ -1860,6 +2269,7 @@ window.__ModuleLoader__.load({
                 bgRecord !== null ? h('img', { className: 'dsf-bg-thumb', src: bgRecord.dataUrl, alt: '' }) : null,
                 h('button', { type: 'button', className: 'dsf-btn', onClick: () => { bgInput.current?.click() } }, bgRecord === null ? t('bg.choose') : t('bg.change')),
                 bgRecord !== null ? h('button', { type: 'button', className: 'dsf-btn dsf-btn-quiet', onClick: () => { imageStore.removeBackground() } }, t('bg.remove')) : null)) : null,
+            bgOn && settings.bg === 'image' && bgLowRes ? h('p', { className: 'dsf-note dsf-note-warn' }, t('bg.reimport')) : null,
             bgOn && settings.bg === 'image' ? h(Row, { rowId: 'bgFill', title: t('row.bgFill'), desc: t('row.bgFill.desc') },
               h(Select, {
                 value: settings.bgFill,
@@ -1909,6 +2319,29 @@ window.__ModuleLoader__.load({
                     }, '×')))),
             ),
             h('p', { className: 'dsf-note' }, t('fish.note')))),
+        about: h('div', { className: 'dsf-tabpane dsf-about' },
+          h('div', { className: 'dsf-about-hero' },
+            h('div', { className: 'dsf-about-logo' },
+              h('img', { src: LOGO_DATA_URL, alt: t('about.logoAlt'), draggable: false })),
+            h('h3', { className: 'dsf-about-name' }, t('about.name')),
+            h('p', { className: 'dsf-about-version' }, 'v' + version)),
+          h('div', { className: 'dsf-about-links' },
+            h('a', {
+              className: 'dsf-about-link',
+              href: 'https://github.com/3671654063/dsh-deepseekfish',
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              'aria-label': t('about.github'),
+              title: t('about.github'),
+            }, h('svg', { viewBox: '0 0 24 24', 'aria-hidden': true }, h('path', { d: GITHUB_PATH }))),
+            h('a', {
+              className: 'dsf-about-link',
+              href: 'https://www.npmjs.com/package/dsh-deepseekfish',
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              'aria-label': t('about.npm'),
+              title: t('about.npm'),
+            }, h('svg', { viewBox: '0 0 24 24', 'aria-hidden': true }, h('path', { d: NPM_PATH }))))),
       }
 
       return h('div', {
@@ -1939,10 +2372,12 @@ window.__ModuleLoader__.load({
               'aria-selected': active === tab.id ? 'true' : 'false',
               onClick: () => { uiStore.setTab(tab.id) },
             }, t(tab.label)))),
-          h('div', { className: 'dsf-dlg-body', role: 'tabpanel' }, panes[active]),
-          h('footer', { className: 'dsf-dlg-foot' },
-            h('span', { className: 'dsf-note dsf-dlg-hint' }, t('dialog.hint')),
-            h('button', { type: 'button', className: 'dsf-btn dsf-btn-quiet', title: t('page.resetNote'), onClick: () => { settingsStore.reset() } }, t('page.reset')))),
+          h('div', { className: 'dsf-dlg-body' + (active === 'about' ? ' dsf-dlg-body-about' : ''), role: 'tabpanel' }, panes[active]),
+          active === 'about'
+            ? null
+            : h('footer', { className: 'dsf-dlg-foot' },
+              h('span', { className: 'dsf-note dsf-dlg-hint' }, t('dialog.hint')),
+              h('button', { type: 'button', className: 'dsf-btn-text', title: t('page.resetNote'), onClick: () => { settingsStore.reset() } }, t('page.reset')))),
         h('input', {
           ref: fishInput,
           type: 'file',
@@ -1958,14 +2393,649 @@ window.__ModuleLoader__.load({
           style: { display: 'none' },
           onChange: (event) => { importFiles(event.target.files, 'bg'); event.target.value = '' },
         }),
+        h('input', {
+          ref: archiveInputRef,
+          type: 'file',
+          accept: 'application/json,.json',
+          style: { display: 'none' },
+          onChange: onArchiveFile,
+        }),
       )
+    }
+
+    /* =============================== 贪吃鱼 =============================== */
+
+    /** 像素风 DeepSeek 鲸鱼（20×14，朝左；朝右时水平翻转），当贪吃鱼的鱼头。 */
+    const WHALE_PX = [
+      '        ##   ##     ',
+      '  ########   ###   #',
+      ' ##########  #######',
+      ' ###########  ##### ',
+      '#############  ###  ',
+      '#    ############   ',
+      '##     #### #####   ',
+      '##      #### ###    ',
+      '##       #######    ',
+      ' ##      ######     ',
+      ' ##       #####     ',
+      '  ###  ##  ###      ',
+      '   #############    ',
+      '    #######         ',
+    ]
+
+    /** 尾部文字“TOKEN”的 4×5 像素字模（按顺序循环排列）。 */
+    const TOKEN_GLYPHS = {
+      T: ['####', '.##.', '.##.', '.##.', '.##.'],
+      O: ['.##.', '#..#', '#..#', '#..#', '.##.'],
+      K: ['#..#', '#.#.', '##..', '#.#.', '#..#'],
+      E: ['####', '#...', '###.', '#...', '####'],
+      N: ['#..#', '##.#', '#.##', '#..#', '#..#'],
+    }
+    const TOKEN_WORD = 'TOKEN'
+    const TOKEN_ADVANCE = 5      // 字距：4 宽 + 1 空
+    const TOKEN_PERIOD = TOKEN_WORD.length * TOKEN_ADVANCE - 1 + 4   // 一个 TOKEN 占 24px，词间空 4px
+    const TOKEN_GAP = 18         // 鱼头中心到第一个字的距离（鲸鱼半宽 10，再空出 6px 多）
+
+    /** 像素风插件 logo（40×40，透明底，约 1KB）：可拖动按钮的图标。 */
+    const LOGO_PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAMAAAC7IEhfAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAzUExURSUkKj9JZTY+VENPe0ZRdFhtnjtHepWctUhah4GIoWuFuj5Pg/b189LR2J+tysHAzGyNw/qrr1MAAAAKdFJOUwAtF9Bd/f780PLV+3QhAAAACXBIWXMAAC42AAAuNgEcC0pKAAAAB3RJTUUH6gwfDAwFY0R6awAAACV0RVh0ZGF0ZTpjcmVhdGUAMjAyNi0xMi0zMVQxMjoxMjowNSswMDowMPhcv7cAAAAldEVYdGRhdGU6bW9kaWZ5ADIwMjYtMTItMzFUMTI6MTI6MDUrMDA6MDCJAQcLAAAAKHRFWHRkYXRlOnRpbWVzdGFtcAAyMDI2LTEyLTMxVDEyOjEyOjA1KzAwOjAw3hQm1AAAAipJREFUOMuFlIuO6jAMRGnjx9bO6/+/9o5NC1QE3Uh0tfQwzoydPB4/17Y9/rP2PblS9rUAPb/fChdokRjTEiQvFMWK1lZ2Eu5WlmBRFqB76a0VEu9d/5a1S+8s4oeONpQduipLO6S9MY8xVBXPUesvkFsFxc+F+pXX4CajNXDTLEhtg2Vtuyj0zCaWTWMd/gMkBDIDtFw82NfgporXySSpfS6D3IvOi4m/c/LklZuN7SwKLfgByFzoO/Md79hGeO61c/zsYNXvbZIzrDbFoytiin+Gfk8QsWaAMhCnCz9dLfa4FWhZV2m1VuT9dLUcSYKeRY9rzRZFdV6QlD0eQeGTbTQ7rGzfnEXxlornbJi17neS0BbMmMU0RGGEeT7vc462hOfIT5BOqLfhHuGb7zeQE4SsYDk4jKOn9RtIwTkPHBThQ5BTrS7u0fLPTW4co+2C18Nbk6P3pg7l7OTHtJHVgd0FWGG7Z+juAQb6btCW/RPBsUmohXIoJsnztU3CSYnSIDnftRamPMED+6dLMLgApR3p+uLyV2rnqO9lml7gOIUlrZylT8UQPEGNDWLQ6sg0MekY9Jeb3XPsw0x9LQ3FjoVz+brWttOLtzeYjeE+P7nIcebWnkgmVOPGwinyl+XHThshfsnGRNE4LBGkiHXYMbou6Wh0NDatBJitDpB7zvk1vDtRkTdYW4/zMCRI5j9crh9DEWl8mk7bca/ebwDKgG/x1IhfVC/uH769ImQkJj5sAAAAAElFTkSuQmCC'
+
+    const GAME = {
+      cell: 5,
+      cols: 40,
+      rows: 26,
+      startStep: 1500,   // 开局每 1.5 秒前进一格
+      minStep: 200,      // 最快 0.2 秒一格
+      rampEvery: 60000,  // 每玩满 1 分钟…
+      rampStep: 100,     // …每格时间减 0.1 秒
+      dirs: [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]],
+    }
+
+    function readGameBest() {
+      try { return Number(localStorage.getItem(KEY + 'game-best')) || 0 } catch { return 0 }
+    }
+
+    function readGamePos() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEY + 'game-pos') || 'null')
+        if (raw !== null && Number.isFinite(raw.left) && Number.isFinite(raw.top)) return { left: raw.left, top: raw.top }
+      } catch { /* ignore */ }
+      return null
+    }
+
+    function spawnGameFood(g) {
+      const taken = new Set(g.fish.map(([x, y]) => x + ',' + y))
+      for (let guard = 0; guard < 400; guard++) {
+        const x = 1 + Math.floor(Math.random() * (GAME.cols - 2))
+        const y = 1 + Math.floor(Math.random() * (GAME.rows - 2))
+        if (!taken.has(x + ',' + y)) return [x, y]
+      }
+      return [GAME.cols - 2, GAME.rows - 2]
+    }
+
+    function resetGameState(g) {
+      g.state = 'ready'
+      g.dir = [-1, 0]
+      g.faceX = 1
+      g.score = 0
+      g.stepMs = GAME.startStep
+      g.acc = 0
+      g.playMs = 0
+      g.marker = null
+      g.quipMinute = 0
+      g.fish = []
+      const hx = 16
+      // 起始放在偏下位置，让开中间的“点击开始/结束”提示文字。
+      const hy = Math.min(GAME.rows - 7, 19)
+      // 15 格：鱼头 + 14 格尾部路径，足够拖出“TOKEN TOKEN”两整组字。
+      for (let i = 0; i < 15; i++) g.fish.push([hx + i, hy])
+      g.food = spawnGameFood(g)
+    }
+
+    function createGameState() {
+      const g = { state: 'ready', fish: [], dir: [-1, 0], faceX: 1, food: null, score: 0, stepMs: GAME.startStep, acc: 0, playMs: 0, marker: null, quipMinute: 0, best: readGameBest() }
+      resetGameState(g)
+      return g
+    }
+
+    /**
+     * 贪吃鱼：可拖动的像素风按钮（默认左下角，位置存 localStorage）+ 原地展开的小窗口。
+     * 展开/收起动画与灵动岛选择框一致（按钮矩形 → 窗口矩形，easeOutCubic / 1-t³，时长读
+     * settings.selectOpenMs / selectCloseMs）；窗口大小 = 设置弹窗的一半（410×340，随视口收缩）。
+     */
+    function FishGameLayer(props) {
+      const t = typeof props.t === 'function' ? props.t : (key) => key
+      const settings = useSettings()
+      const [open, setOpen] = useState(false)
+      const [phase, setPhase] = useState('ready')
+      const [score, setScore] = useState(0)
+      const [best, setBest] = useState(() => readGameBest())
+      const [stepMs, setStepMs] = useState(GAME.startStep)
+      const [quip, setQuip] = useState(null)
+      const fabRef = useRef(null)
+      const panelRef = useRef(null)
+      const innerRef = useRef(null)
+      const canvasRef = useRef(null)
+      const openRef = useRef(false)
+      const animRef = useRef(0)
+      const geoRef = useRef(null)
+      const dragRef = useRef(null)
+      const posRef = useRef({ left: 0, top: 0 })
+      const gameRef = useRef(null)
+      if (gameRef.current === null) gameRef.current = createGameState()
+
+      /* ---------- 画布绘制 ---------- */
+      const drawGame = () => {
+        const canvas = canvasRef.current
+        if (canvas === null) return
+        const ctx = canvas.getContext('2d')
+        if (ctx === null) return
+        const g = gameRef.current
+        ctx.fillStyle = '#000'
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+        if (g.food !== null) {
+          const fx = g.food[0] * GAME.cell
+          const fy = g.food[1] * GAME.cell
+          const plus = [[2, 0], [1, 1], [2, 1], [3, 1], [0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [1, 3], [2, 3], [3, 3], [2, 4]]
+          ctx.fillStyle = '#fff'
+          for (const [px, py] of plus) ctx.fillRect(fx + px, fy + py, 1, 1)
+        }
+        // 尾部：沿身体路径循环排列的像素 “TOKEN”，和鱼头之间留出一段空隙。
+        if (g.fish.length > 1) {
+          const centers = g.fish.map(([cx, cy]) => ({ x: cx * GAME.cell + GAME.cell / 2, y: cy * GAME.cell + GAME.cell / 2 }))
+          const cumulative = [0]
+          for (let i = 1; i < centers.length; i++) {
+            cumulative.push(cumulative[i - 1] + Math.hypot(centers[i].x - centers[i - 1].x, centers[i].y - centers[i - 1].y))
+          }
+          const total = cumulative[cumulative.length - 1]
+          const pointAt = (d) => {
+            let i = 1
+            while (i < cumulative.length - 1 && cumulative[i] < d) i++
+            const a = centers[i - 1]
+            const b = centers[i]
+            const seg = cumulative[i] - cumulative[i - 1]
+            const tt = seg > 0 ? clamp((d - cumulative[i - 1]) / seg, 0, 1) : 0
+            return { x: a.x + (b.x - a.x) * tt, y: a.y + (b.y - a.y) * tt }
+          }
+          ctx.fillStyle = '#fff'
+          for (let word = 0; TOKEN_GAP + word * TOKEN_PERIOD < total; word++) {
+            for (let li = 0; li < TOKEN_WORD.length; li++) {
+              const d = TOKEN_GAP + word * TOKEN_PERIOD + li * TOKEN_ADVANCE + 2
+              if (d > total - 1) continue
+              const p = pointAt(d)
+              const glyph = TOKEN_GLYPHS[TOKEN_WORD.charAt(li)]
+              const x0 = Math.round(p.x - 2)
+              const y0 = Math.round(p.y - 2.5)
+              for (let row = 0; row < glyph.length; row++) {
+                const line = glyph[row]
+                for (let col = 0; col < 4; col++) {
+                  if (line.charAt(col) === '#') ctx.fillRect(x0 + col, y0 + row, 1, 1)
+                }
+              }
+            }
+          }
+        }
+        // 鱼头：像素风 DeepSeek 鲸鱼（朝右时水平翻转）
+        if (g.fish.length > 0) {
+          const head = g.fish[0]
+          const w = 20
+          const x0 = Math.round(head[0] * GAME.cell + GAME.cell / 2 - w / 2)
+          const y0 = Math.round(head[1] * GAME.cell + GAME.cell / 2 - WHALE_PX.length / 2)
+          for (let row = 0; row < WHALE_PX.length; row++) {
+            const line = WHALE_PX[row]
+            for (let col = 0; col < w; col++) {
+              if (line.charAt(col) !== '#') continue
+              ctx.fillRect(g.faceX === -1 ? x0 + (w - 1 - col) : x0 + col, y0 + row, 1, 1)
+            }
+          }
+        }
+        // 点击准星
+        if (g.marker !== null && performance.now() - g.marker.t < 420) {
+          const mx = Math.round(g.marker.x)
+          const my = Math.round(g.marker.y)
+          ctx.fillStyle = '#fff'
+          for (let k = -2; k <= 2; k++) {
+            if (k === 0) continue
+            ctx.fillRect(mx + k, my, 1, 1)
+            ctx.fillRect(mx, my + k, 1, 1)
+          }
+          ctx.fillRect(mx, my, 1, 1)
+        }
+      }
+
+      /** 每满一分钟冒一句随机台词：白底黑字气泡贴在鱼头上方（贴顶时改在下方）。 */
+      const showQuip = (text) => {
+        const g = gameRef.current
+        const head = g.fish[0] || [20, 13]
+        const cx = head[0] * GAME.cell + GAME.cell / 2
+        const cy = head[1] * GAME.cell + GAME.cell / 2
+        const above = cy > 48
+        setQuip({
+          text,
+          left: clamp((cx / (GAME.cols * GAME.cell)) * 100, 16, 84),
+          top: above
+            ? clamp(((cy - 10) / (GAME.rows * GAME.cell)) * 100, 30, 94)
+            : clamp(((cy + 10) / (GAME.rows * GAME.cell)) * 100, 8, 78),
+          side: above ? 'above' : 'below',
+          key: Date.now(),
+        })
+      }
+
+      /* ---------- 规则 ---------- */
+      const directionTo = (px, py) => {
+        const g = gameRef.current
+        const head = g.fish[0]
+        const dx = px - (head[0] * GAME.cell + GAME.cell / 2)
+        const dy = py - (head[1] * GAME.cell + GAME.cell / 2)
+        if (dx === 0 && dy === 0) return null
+        const index = ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8
+        const next = GAME.dirs[index]
+        // 只禁止“游玩中 180° 掉头”；开局/重开那一下允许朝任意方向（包括右边）。
+        if (g.state === 'playing' && next[0] === -g.dir[0] && next[1] === -g.dir[1]) return null
+        return next
+      }
+
+      const applyFace = (dir) => {
+        const g = gameRef.current
+        if (dir[0] > 0) g.faceX = -1
+        else if (dir[0] < 0) g.faceX = 1
+      }
+
+      const endGame = () => {
+        const g = gameRef.current
+        g.state = 'over'
+        setQuip(null)
+        if (g.score > g.best) {
+          g.best = g.score
+          setBest(g.best)
+          try { localStorage.setItem(KEY + 'game-best', String(g.best)) } catch { /* ignore */ }
+        }
+        setPhase('over')
+        drawGame()
+      }
+
+      const stepGame = () => {
+        const g = gameRef.current
+        const head = g.fish[0]
+        const nx = head[0] + g.dir[0]
+        const ny = head[1] + g.dir[1]
+        if (nx < 0 || ny < 0 || nx >= GAME.cols || ny >= GAME.rows) { endGame(); return }
+        const eating = g.food !== null && nx === g.food[0] && ny === g.food[1]
+        const limit = eating ? g.fish.length : g.fish.length - 1
+        for (let i = 0; i < limit; i++) {
+          if (g.fish[i][0] === nx && g.fish[i][1] === ny) { endGame(); return }
+        }
+        g.fish.unshift([nx, ny])
+        if (eating) {
+          g.score += 1
+          setScore(g.score)
+          g.food = spawnGameFood(g)
+        } else {
+          g.fish.pop()
+        }
+      }
+
+      const startGame = (nextDir) => {
+        const g = gameRef.current
+        g.state = 'playing'
+        if (nextDir !== null && nextDir !== undefined) {
+          g.dir = nextDir
+          applyFace(nextDir)
+        }
+        g.acc = 0
+        setPhase('playing')
+        drawGame()
+      }
+
+      const resetToReady = () => {
+        const g = gameRef.current
+        resetGameState(g)
+        setScore(0)
+        setStepMs(GAME.startStep)
+        setBest(g.best)
+        setQuip(null)
+        setPhase('ready')
+        drawGame()
+      }
+
+      const onCanvasPointerDown = (event) => {
+        event.preventDefault()
+        const canvas = canvasRef.current
+        if (canvas === null) return
+        const rect = canvas.getBoundingClientRect()
+        const px = (event.clientX - rect.left) * (canvas.width / rect.width)
+        const py = (event.clientY - rect.top) * (canvas.height / rect.height)
+        const g = gameRef.current
+        g.marker = { x: px, y: py, t: performance.now() }
+        if (g.state === 'ready') { startGame(directionTo(px, py)); return }
+        if (g.state === 'over') {
+          resetGameState(g)
+          setScore(0)
+          setStepMs(GAME.startStep)
+          setBest(g.best)
+          setQuip(null)
+          startGame(directionTo(px, py))
+          return
+        }
+        const next = directionTo(px, py)
+        if (next !== null) { g.dir = next; applyFace(next) }
+      }
+
+      /* ---------- 展开 / 收起（与灵动岛选择框同一套动画） ---------- */
+      const applyPanel = (p) => {
+        const panel = panelRef.current
+        const inner = innerRef.current
+        const fab = fabRef.current
+        const geo = geoRef.current
+        if (panel === null || inner === null || geo === null) return
+        const at = (key) => geo.from[key] + (geo.to[key] - geo.from[key]) * p
+        panel.style.left = at('left').toFixed(2) + 'px'
+        panel.style.top = at('top').toFixed(2) + 'px'
+        panel.style.width = at('width').toFixed(2) + 'px'
+        panel.style.height = at('height').toFixed(2) + 'px'
+        panel.style.opacity = clamp(p / 0.2, 0, 1).toFixed(3)
+        if (fab !== null) {
+          fab.style.opacity = clamp((0.3 - p) / 0.3, 0, 1).toFixed(3)
+          fab.style.pointerEvents = p >= 0.3 ? 'none' : ''
+        }
+        const q = clamp((p - 0.25) / 0.55, 0, 1)
+        inner.style.opacity = q.toFixed(3)
+        inner.style.transform = 'scale(' + (0.96 + 0.04 * q).toFixed(3) + ')'
+      }
+
+      const measureGameGeo = () => {
+        const fab = fabRef.current
+        if (fab === null) return null
+        const fr = fab.getBoundingClientRect()
+        const vw = window.innerWidth
+        const vh = window.innerHeight
+        const w = Math.min(410, Math.max(240, vw - 24))
+        const h = Math.min(340, Math.max(220, vh - 24))
+        const left = clamp(fr.left, 12, Math.max(12, vw - w - 12))
+        const top = fr.top >= vh / 2
+          ? clamp(fr.top - h - 12, 12, Math.max(12, vh - h - 12))
+          : clamp(fr.bottom + 12, 12, Math.max(12, vh - h - 12))
+        return { from: { left: fr.left, top: fr.top, width: fr.width, height: fr.height }, to: { left, top, width: w, height: h } }
+      }
+
+      const finishGameClose = () => {
+        const panel = panelRef.current
+        const fab = fabRef.current
+        if (fab !== null) { fab.style.opacity = ''; fab.style.pointerEvents = '' }
+        if (panel !== null) {
+          panel.style.visibility = 'hidden'
+          panel.style.opacity = ''
+          panel.style.pointerEvents = ''
+          panel.style.left = ''
+          panel.style.top = ''
+          panel.style.width = ''
+          panel.style.height = ''
+        }
+        geoRef.current = null
+      }
+
+      const openGame = () => {
+        if (openRef.current) return
+        const panel = panelRef.current
+        const fab = fabRef.current
+        if (panel === null || fab === null) return
+        window.cancelAnimationFrame(animRef.current)
+        openRef.current = true
+        setOpen(true)
+        panel.style.visibility = 'visible'
+        panel.style.opacity = '0'
+        panel.style.pointerEvents = 'none'
+        fab.style.opacity = '1'
+        fab.style.pointerEvents = ''
+        const geo = measureGameGeo()
+        if (geo === null) return
+        geoRef.current = geo
+        applyPanel(0)
+        const duration = Math.max(40, settings.selectOpenMs)
+        const start = performance.now()
+        const step = (now) => {
+          const tt = Math.max(0, Math.min(1, (now - start) / duration))
+          applyPanel(1 - Math.pow(1 - tt, 3))
+          if (tt < 1) animRef.current = window.requestAnimationFrame(step)
+          else if (panelRef.current !== null) panelRef.current.style.pointerEvents = 'auto'
+        }
+        animRef.current = window.requestAnimationFrame(step)
+      }
+
+      const closeGame = (refocus) => {
+        const panel = panelRef.current
+        if (panel === null || !openRef.current) return
+        openRef.current = false
+        setOpen(false)
+        window.cancelAnimationFrame(animRef.current)
+        panel.style.pointerEvents = 'none'
+        const duration = Math.max(40, settings.selectCloseMs)
+        const start = performance.now()
+        const step = (now) => {
+          const tt = Math.max(0, Math.min(1, (now - start) / duration))
+          applyPanel(1 - Math.pow(tt, 3))
+          if (tt < 1) { animRef.current = window.requestAnimationFrame(step); return }
+          finishGameClose()
+          if (refocus && fabRef.current !== null) fabRef.current.focus({ preventScroll: true })
+        }
+        animRef.current = window.requestAnimationFrame(step)
+      }
+
+      /* ---------- 按钮拖动 ---------- */
+      const onFabPointerDown = (event) => {
+        if (event.button !== 0) return
+        const fab = fabRef.current
+        if (fab === null) return
+        const rect = fab.getBoundingClientRect()
+        dragRef.current = { id: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top, moved: false }
+        try { fab.setPointerCapture(event.pointerId) } catch { /* 合成事件 */ }
+      }
+      const onFabPointerMove = (event) => {
+        const drag = dragRef.current
+        const fab = fabRef.current
+        if (drag === null || fab === null || drag.id !== event.pointerId) return
+        const dx = event.clientX - drag.startX
+        const dy = event.clientY - drag.startY
+        if (!drag.moved && Math.hypot(dx, dy) < 5) return
+        drag.moved = true
+        const left = clamp(drag.left + dx, 8, Math.max(8, window.innerWidth - 56 - 8))
+        const top = clamp(drag.top + dy, 8, Math.max(8, window.innerHeight - 56 - 8))
+        posRef.current = { left, top }
+        fab.style.left = left + 'px'
+        fab.style.top = top + 'px'
+      }
+      const onFabPointerUp = (event) => {
+        const drag = dragRef.current
+        const fab = fabRef.current
+        dragRef.current = null
+        if (drag === null || fab === null) return
+        try { fab.releasePointerCapture(event.pointerId) } catch { /* ignore */ }
+        if (drag.moved) {
+          try { localStorage.setItem(KEY + 'game-pos', JSON.stringify(posRef.current)) } catch { /* ignore */ }
+          return
+        }
+        openGame()
+      }
+      const onFabPointerCancel = () => { dragRef.current = null }
+
+      /* ---------- 生命周期 ---------- */
+      // 首次落位：读取保存的位置；没有就放左下角（避开左侧栏底部的鱼开关，默认在内容区左下角）。
+      useEffect(() => {
+        const fab = fabRef.current
+        if (fab === null) return
+        const place = (left, top) => {
+          const l = clamp(left, 8, Math.max(8, window.innerWidth - 56 - 8))
+          const tp = clamp(top, 8, Math.max(8, window.innerHeight - 56 - 8))
+          posRef.current = { left: l, top: tp }
+          fab.style.left = l + 'px'
+          fab.style.top = tp + 'px'
+        }
+        const saved = readGamePos()
+        if (saved !== null) place(saved.left, saved.top)
+        else place(Math.min(296, window.innerWidth - 64), window.innerHeight - 18 - 56)
+        const onResize = () => place(posRef.current.left, posRef.current.top)
+        window.addEventListener('resize', onResize)
+        return () => window.removeEventListener('resize', onResize)
+      }, [])
+
+      useEffect(() => { drawGame() }, [])
+
+      // 台词气泡显示约 5.6 秒后自动收起。
+      useEffect(() => {
+        if (quip === null) return
+        const timer = window.setTimeout(() => { setQuip(null) }, 5600)
+        return () => window.clearTimeout(timer)
+      }, [quip])
+
+      // 调试 / 自动化测试用：读取贪吃鱼状态或直接转向（不影响正常游玩）。
+      useEffect(() => {
+        window.__dsfGame = {
+          state: () => {
+            const g = gameRef.current
+            return { state: g.state, score: g.score, stepMs: g.stepMs, playMs: Math.round(g.playMs), head: g.fish[0], dir: g.dir, food: g.food, fish: g.fish, length: g.fish.length }
+          },
+          turn: (dx, dy) => {
+            const g = gameRef.current
+            if (g.state !== 'playing') return false
+            const dir = GAME.dirs.find(([x, y]) => x === dx && y === dy)
+            if (dir === undefined || (dir[0] === -g.dir[0] && dir[1] === -g.dir[1])) return false
+            g.dir = dir
+            applyFace(dir)
+            return true
+          },
+          reset: resetToReady,
+        }
+        return () => { delete window.__dsfGame }
+      }, [])
+
+      // 打开时跑游戏循环（关闭即暂停，保留进度）；每玩满 1 分钟每格 -0.1s，最快 0.2s。
+      useEffect(() => {
+        if (!open) return
+        let raf = 0
+        let last = performance.now()
+        const loop = (now) => {
+          raf = window.requestAnimationFrame(loop)
+          const dt = Math.min(80, now - last)
+          last = now
+          const g = gameRef.current
+          if (g.state === 'playing') {
+            g.playMs += dt
+            const minute = Math.floor(g.playMs / GAME.rampEvery)
+            if (minute > g.quipMinute && minute >= 1) {
+              // 每满一分钟：冒一句随机台词（与降速同节奏）。
+              g.quipMinute = minute
+              showQuip(pickPhrase())
+            }
+            const nextStep = Math.max(GAME.minStep, GAME.startStep - minute * GAME.rampStep)
+            if (nextStep !== g.stepMs) { g.stepMs = nextStep; setStepMs(nextStep) }
+            g.acc += dt
+            let guard = 0
+            while (g.acc >= g.stepMs && g.state === 'playing' && guard++ < 8) {
+              g.acc -= g.stepMs
+              stepGame()
+            }
+          }
+          drawGame()
+        }
+        raf = window.requestAnimationFrame(loop)
+        return () => window.cancelAnimationFrame(raf)
+      }, [open])
+
+      // Esc / 点击外部关闭；R 重开（设置弹窗在最上层时让给设置弹窗）。
+      useEffect(() => {
+        if (!open) return
+        const onKeyDown = (event) => {
+          if (event.key === 'Escape') {
+            if (document.querySelector('.dsf-modal') !== null) return
+            event.preventDefault()
+            event.stopPropagation()
+            closeGame(true)
+            return
+          }
+          if (event.key === 'r' || event.key === 'R') {
+            if (document.querySelector('.dsf-modal') !== null) return
+            const active = document.activeElement
+            if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || (active instanceof HTMLElement && active.isContentEditable)) return
+            event.preventDefault()
+            resetToReady()
+          }
+        }
+        const onPointerDown = (event) => {
+          const panel = panelRef.current
+          if (panel !== null && event.target instanceof Node && panel.contains(event.target)) return
+          closeGame(false)
+        }
+        document.addEventListener('keydown', onKeyDown, true)
+        document.addEventListener('pointerdown', onPointerDown, true)
+        return () => {
+          document.removeEventListener('keydown', onKeyDown, true)
+          document.removeEventListener('pointerdown', onPointerDown, true)
+        }
+      }, [open])
+
+      const overlaySmall = phase === 'over'
+        ? t('game.overSmall').replace('{score}', String(score)).replace('{best}', String(best))
+        : t('game.startSmall')
+
+      return h(React.Fragment, null,
+        h('button', {
+          ref: fabRef,
+          type: 'button',
+          className: 'dsf-game-fab',
+          'aria-label': t('game.fabAria'),
+          title: t('game.fabAria'),
+          onPointerDown: onFabPointerDown,
+          onPointerMove: onFabPointerMove,
+          onPointerUp: onFabPointerUp,
+          onPointerCancel: onFabPointerCancel,
+        }, h('img', { src: LOGO_PX, alt: '', draggable: false })),
+        h('div', {
+          ref: panelRef,
+          className: 'dsf-game-panel',
+          role: open ? 'dialog' : undefined,
+          'aria-label': t('game.title'),
+          'aria-hidden': open ? undefined : 'true',
+        },
+          h('div', { ref: innerRef, className: 'dsf-game-inner' },
+            h('div', { className: 'dsf-game-head' },
+              h('span', { className: 'dsf-game-title' }, t('game.title')),
+              h('span', { className: 'dsf-game-scores' },
+                h('span', null, 'SCORE ', h('b', null, String(score))),
+                h('span', null, 'BEST ', h('b', null, String(best)))),
+              h('button', { type: 'button', className: 'dsf-game-close', 'aria-label': t('game.close'), onClick: () => { closeGame(true) } }, '×')),
+            h('div', { className: 'dsf-game-stage' },
+              h('div', { className: 'dsf-game-board' },
+                h('canvas', {
+                  ref: canvasRef,
+                  width: 200,
+                  height: 130,
+                  className: 'dsf-game-canvas',
+                  'aria-label': t('game.title'),
+                  onPointerDown: onCanvasPointerDown,
+                }),
+                phase === 'ready' || phase === 'over'
+                  ? h('div', { className: 'dsf-game-overlay' },
+                    h('div', { className: 'dsf-game-ov-big' }, phase === 'over' ? 'GAME OVER' : t('game.startBig')),
+                    h('div', { className: 'dsf-game-ov-small' }, overlaySmall),
+                    h('div', { className: 'dsf-game-ov-blink' }, phase === 'over' ? t('game.overBlink') : t('game.startBlink')))
+                  : null,
+                quip !== null
+                  ? h('div', {
+                    key: quip.key,
+                    className: 'dsf-game-quip',
+                    'data-side': quip.side,
+                    style: { left: quip.left + '%', top: quip.top + '%' },
+                  }, quip.text)
+                  : null)),
+            h('div', { className: 'dsf-game-foot' },
+              h('span', { className: 'dsf-game-hint' }, t('game.hint') + ' · ' + (stepMs / 1000).toFixed(1) + 's/' + t('game.cell')),
+              h('button', { type: 'button', className: 'dsf-game-reset', onClick: resetToReady }, t('game.reset'))))))
     }
 
     /* ================================ 样式 ================================ */
 
     const CSS = `
 .dsf-layer { display: contents; }
-.dsf-canvas {
+.dsf-canvas, .dsf-bgcanvas {
   position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%;
   display: block; pointer-events: none;
 }
@@ -1987,7 +3057,7 @@ window.__ModuleLoader__.load({
     inset 0 1px 0 color-mix(in srgb, var(--dsw-alias-label-primary) 18%, transparent),
     inset 0 -1px 0 color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent),
     0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent),
-    0 24px 64px rgba(0, 0, 0, .18);
+    0 24px 64px rgba(0, 0, 0, var(--dsf-glass-shadow-alpha, 0.18));
   backdrop-filter: blur(var(--dsf-glass-blur, 16px)) saturate(1.25);
   -webkit-backdrop-filter: blur(var(--dsf-glass-blur, 16px)) saturate(1.25);
 }
@@ -2022,64 +3092,78 @@ window.__ModuleLoader__.load({
 .dsf-foot[data-wide="false"] .dsf-toggle { justify-content: center; padding: 0; gap: 0; }
 .dsf-foot[data-wide="false"] .dsf-icon { width: 18px; height: 18px; }
 .dsf-nav { display: block; }
+.dsf-nav-logo { image-rendering: pixelated; image-rendering: crisp-edges; border-radius: 4px; flex: none; }
 
-.dsf-title { margin: 0; font-size: 18px; font-weight: 600; line-height: 26px; }
-.dsf-sub { margin: 3px 0 0; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary); }
+.dsf-title { margin: 0; font-size: 22px; font-weight: 600; line-height: 28px; letter-spacing: .1px; }
+.dsf-sub { margin: 4px 0 0; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary); }
 
 /* 设置弹窗（浮在当前页面上，不改主面板，方便直接预览页面效果） */
 .dsf-modal {
   position: fixed; inset: 0; z-index: 1000; box-sizing: border-box; padding: 24px;
   display: flex; align-items: center; justify-content: center;
   color: var(--dsw-alias-label-primary);
+  /* Material Design 3 角色：用宿主主题的业务主色/表面/描边变量映射 MD3 配色。 */
+  --dsf-md-primary: var(--dsw-alias-state-business-primary);
+  --dsf-md-on-primary: #ffffff;
+  --dsf-md-primary-container: color-mix(in srgb, var(--dsf-md-primary) 14%, transparent);
+  --dsf-md-surface: var(--dsw-alias-bg-base);
+  --dsf-md-surface-container: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, var(--dsw-alias-bg-base));
   --dsf-island-bg: var(--dsw-alias-bg-module-platform);
   --dsf-pop-bg: var(--dsw-alias-bg-overlay);
 }
 .dsf-backdrop {
-  position: absolute; inset: 0; background: rgba(0, 0, 0, .45);
-  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  position: absolute; inset: 0; background: rgba(0, 0, 0, .32);
 }
 .dsf-dialog {
   position: relative; display: flex; flex-direction: column;
   width: min(820px, 100%); height: min(680px, 100%);
-  border-radius: 20px; background: var(--dsw-alias-bg-base);
-  border: 0.5px solid var(--dsw-alias-border-l1);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent), 0 24px 80px rgba(0, 0, 0, .35);
+  border-radius: 28px; background: var(--dsf-md-surface);
+  border: none;
+  box-shadow: 0 4px 8px 3px rgba(0, 0, 0, .15), 0 1px 3px rgba(0, 0, 0, .30);
   overflow: hidden; outline: none;
 }
-.dsf-dlg-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 24px 0; }
+.dsf-dlg-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 0; }
 .dsf-head-text { min-width: 0; }
 .dsf-dlg-close {
-  flex: none; width: 30px; height: 30px; margin: -2px -4px 0 0; padding: 0;
+  flex: none; width: 40px; height: 40px; margin: -4px -8px 0 0; padding: 0;
   display: inline-flex; align-items: center; justify-content: center;
-  border: none; border-radius: 8px; background: transparent;
-  color: var(--dsw-alias-label-secondary); font: inherit; font-size: 20px; line-height: 1; cursor: pointer;
+  border: none; border-radius: 20px; background: transparent;
+  color: var(--dsw-alias-label-secondary); font: inherit; font-size: 22px; line-height: 1; cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
 }
-@media (hover: hover) { .dsf-dlg-close:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); } }
-.dsf-dlg-close:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
+@media (hover: hover) {
+  .dsf-dlg-close:hover { background: color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent); color: var(--dsw-alias-label-primary); }
+}
+.dsf-dlg-close:focus-visible { outline: 2px solid var(--dsf-md-primary); outline-offset: 0; }
+/* MD3 primary tabs：无底色，选中项主色文字 + 底部 3px 圆角指示条。 */
 .dsf-tabs {
-  flex: none; display: inline-flex; align-self: flex-start; gap: 2px;
-  margin: 16px 24px 4px; padding: 2px; max-width: calc(100% - 48px); overflow-x: auto;
-  border-radius: 9px; background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l1);
+  flex: none; display: flex; align-self: stretch; gap: 2px;
+  margin: 6px 16px 0; padding: 0; max-width: calc(100% - 32px); overflow-x: auto;
+  background: transparent; border: none; border-bottom: 1px solid var(--dsw-alias-border-l1);
+  scrollbar-width: none;
 }
+.dsf-tabs::-webkit-scrollbar { display: none; }
 .dsf-tab {
-  flex: none; background: none; border: 0; border-radius: 7px; padding: 4px 14px;
-  color: var(--dsw-alias-label-secondary); cursor: pointer; font: inherit; font-size: 13px; line-height: 1.6;
-  white-space: nowrap; transition: background .12s ease, color .12s ease;
+  position: relative; flex: none; background: none; border: 0; border-radius: 0; padding: 10px 14px 12px;
+  color: var(--dsw-alias-label-secondary); cursor: pointer; font: inherit; font-size: 13px; font-weight: 500; line-height: 1.6;
+  white-space: nowrap; transition: color .12s ease, background-color .12s ease;
 }
-@media (hover: hover) { .dsf-tab:hover { color: var(--dsw-alias-label-primary); } }
-.dsf-tab[data-on] {
-  background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-brand-primary);
-  font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .10);
+@media (hover: hover) { .dsf-tab:hover { color: var(--dsw-alias-label-primary); background: color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent); } }
+.dsf-tab[data-on] { color: var(--dsf-md-primary); font-weight: 600; background: transparent; box-shadow: none; }
+.dsf-tab[data-on]::after {
+  content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px;
+  border-radius: 3px 3px 0 0; background: var(--dsf-md-primary);
 }
-.dsf-tab:focus-visible { outline: 1px solid currentColor; outline-offset: 1px; }
+.dsf-tab:focus-visible { outline: 2px solid var(--dsf-md-primary); outline-offset: -2px; border-radius: 10px; }
 .dsf-dlg-body {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-  padding: 6px 24px 18px; scrollbar-width: thin;
+  padding: 8px 24px 16px; scrollbar-width: thin;
 }
-.dsf-dlg-body .dsf-section:first-child { margin-top: 10px; }
+.dsf-dlg-body .dsf-section:first-child { margin-top: 8px; }
+.dsf-dlg-body-about { display: flex; flex-direction: column; padding: 0 24px; }
 .dsf-dlg-foot {
   flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 12px 24px; border-top: 0.5px solid var(--dsw-alias-border-l2);
+  padding: 10px 16px 10px 24px; border-top: 1px solid var(--dsw-alias-border-l1);
 }
 .dsf-dlg-hint { margin: 0; flex: 1 1 auto; min-width: 0; }
 .dsf-tabpane { display: block; }
@@ -2099,34 +3183,36 @@ window.__ModuleLoader__.load({
 .dsf-modal[data-preview="true"] .dsf-dlg-body { overflow: hidden; }
 .dsf-row[data-dsf-dragging] {
   background: color-mix(in srgb, var(--dsw-alias-bg-base) 94%, transparent);
-  border: 0.5px solid var(--dsw-alias-border-l1);
-  border-radius: 14px; padding: 12px 14px; margin: 0 -14px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 16px; padding: 12px 14px; margin: 0 -14px;
   box-shadow: 0 12px 36px rgba(0, 0, 0, .28);
   -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
 }
-.dsf-section { margin-top: 28px; }
-.dsf-section-head { margin-bottom: 4px; }
-.dsf-section-title { margin: 0; font-size: 13px; font-weight: 600; color: var(--dsw-alias-label-secondary); }
+.dsf-section { margin-top: 24px; }
+.dsf-section-head { margin-bottom: 2px; }
+.dsf-section-title { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .3px; color: var(--dsf-md-primary); }
 .dsf-section-sub { margin: 4px 0 0; font-size: 12px; color: var(--dsw-alias-label-tertiary); }
 .dsf-rows { display: flex; flex-direction: column; }
-.dsf-row { display: flex; align-items: center; gap: 24px; padding: 14px 0; border-bottom: 0.5px solid var(--dsw-alias-border-l2); }
+.dsf-row { display: flex; align-items: center; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--dsw-alias-border-l1); }
 .dsf-row:last-child { border-bottom: none; }
 .dsf-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.dsf-row-title { font-size: 14px; line-height: 22px; }
+.dsf-row-title { font-size: 14px; line-height: 20px; font-weight: 500; }
 .dsf-row-desc { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary); }
 .dsf-row-ctrl { flex: none; display: flex; align-items: center; }
 .dsf-switch {
-  position: relative; flex: none; width: 34px; height: 20px; padding: 0;
-  border: none; border-radius: 10px; background: var(--dsw-alias-border-l2);
-  cursor: pointer; transition: background-color .14s ease;
+  position: relative; flex: none; width: 50px; height: 30px; padding: 0;
+  border: none; border-radius: 15px; background: var(--dsw-alias-border-l2);
+  cursor: pointer; transition: background-color .18s cubic-bezier(.2, 0, 0, 1);
 }
-.dsf-switch[data-on] { background: var(--dsw-alias-state-business-primary); }
+.dsf-switch[data-on] { background: var(--dsf-md-primary); }
 .dsf-switch-thumb {
-  position: absolute; top: 3px; left: 3px; width: 14px; height: 14px;
-  border-radius: 50%; background: var(--dsw-alias-bg-layer-1); transition: transform .14s ease;
+  position: absolute; top: 7px; left: 7px; width: 16px; height: 16px;
+  border-radius: 50%; background: var(--dsw-alias-bg-layer-1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .18);
+  transition: transform .18s cubic-bezier(.2, 0, 0, 1), top .18s cubic-bezier(.2, 0, 0, 1), left .18s cubic-bezier(.2, 0, 0, 1), width .18s cubic-bezier(.2, 0, 0, 1), height .18s cubic-bezier(.2, 0, 0, 1), background-color .18s ease;
 }
-.dsf-switch[data-on] .dsf-switch-thumb { transform: translateX(14px); }
-.dsf-switch:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
+.dsf-switch[data-on] .dsf-switch-thumb { top: 4px; left: 4px; width: 22px; height: 22px; background: #fff; transform: translateX(20px); }
+.dsf-switch:focus-visible { outline: 2px solid var(--dsf-md-primary); outline-offset: 2px; }
 /* 灵动岛式选择器：收起是胶囊；展开后菜单悬浮在弹窗之上（fixed），从胶囊位置原地向四周展开；高亮用浅灰蓝 */
 .dsf-picker { position: relative; display: inline-flex; }
 .dsf-picker-btn {
@@ -2181,40 +3267,170 @@ window.__ModuleLoader__.load({
 .dsf-color-text { min-width: 64px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-secondary); }
 .dsf-color-clear { height: 26px; padding: 0 8px; font-size: 12px; }
 .dsf-btn {
-  display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 12px;
-  border: 0.5px solid rgba(169, 194, 221, .5); border-radius: var(--dsw-radius-md);
-  background: rgba(169, 194, 221, .08); color: #a9c2dd; font: inherit; font-size: 13px; cursor: pointer;
-  transition: background-color .14s ease, border-color .14s ease;
+  display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 16px;
+  border: none; border-radius: 18px;
+  background: color-mix(in srgb, var(--dsf-md-primary) 12%, transparent);
+  color: var(--dsf-md-primary); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: background-color .15s ease;
 }
 @media (hover: hover) {
-  .dsf-btn:hover:not(:disabled) { background: rgba(169, 194, 221, .18); border-color: rgba(169, 194, 221, .8); }
+  .dsf-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--dsf-md-primary) 20%, transparent); }
 }
-.dsf-btn:focus-visible { outline: 1px solid #a9c2dd; outline-offset: 2px; }
+.dsf-btn:focus-visible { outline: 2px solid var(--dsf-md-primary); outline-offset: 2px; }
 .dsf-btn:disabled { opacity: .45; cursor: default; }
-.dsf-btn-quiet { border-color: transparent; background: transparent; color: rgba(169, 194, 221, .82); }
+.dsf-btn-quiet { background: transparent; color: var(--dsf-md-primary); }
 @media (hover: hover) {
-  .dsf-btn-quiet:hover:not(:disabled) { background: rgba(169, 194, 221, .12); border-color: transparent; }
+  .dsf-btn-quiet:hover:not(:disabled) { background: color-mix(in srgb, var(--dsf-md-primary) 8%, transparent); }
 }
-.dsf-drop { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 6px; padding: 12px; border: 1px dashed var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-md); }
+.dsf-btn-text {
+  display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 14px;
+  border: none; border-radius: 18px; background: transparent;
+  color: var(--dsf-md-primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: background-color .15s ease;
+}
+@media (hover: hover) {
+  .dsf-btn-text:hover { background: color-mix(in srgb, var(--dsf-md-primary) 8%, transparent); }
+}
+.dsf-btn-text:focus-visible { outline: 2px solid var(--dsf-md-primary); outline-offset: 2px; }
+.dsf-drop { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 8px; padding: 14px; border: 1px dashed var(--dsw-alias-border-l2); border-radius: 16px; background: var(--dsf-md-surface-container); }
 .dsf-empty { font-size: 12px; color: var(--dsw-alias-label-tertiary); }
 .dsf-thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
-.dsf-thumb { position: relative; display: inline-flex; width: 56px; height: 56px; align-items: center; justify-content: center; border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-2); overflow: hidden; }
+.dsf-thumb { position: relative; display: inline-flex; width: 56px; height: 56px; align-items: center; justify-content: center; border-radius: 14px; background: var(--dsw-alias-bg-layer-2); overflow: hidden; }
 .dsf-thumb img { max-width: 100%; max-height: 100%; display: block; }
 .dsf-thumb-flip { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; padding: 0; border: none; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff; font-size: 11px; line-height: 16px; cursor: pointer; }
 .dsf-thumb-flip[data-flipped] { background: rgba(77, 107, 254, .85); }
 .dsf-thumb-x { position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; padding: 0; border: none; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff; font-size: 11px; line-height: 16px; cursor: pointer; }
-.dsf-bg-thumb { width: 40px; height: 40px; object-fit: cover; border-radius: var(--dsw-radius-sm); }
+.dsf-bg-thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 10px; }
 .dsf-inline { display: inline-flex; align-items: center; gap: 8px; }
 .dsf-note { margin: 8px 0 0; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); }
+.dsf-note-warn { color: #c98a3a; }
+.dsf-archive-confirm {
+  display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding: 10px 12px;
+  border-radius: 14px; background: var(--dsf-md-surface-container); border: 1px solid var(--dsw-alias-border-l1);
+}
+.dsf-archive-confirm .dsf-note { margin: 0; }
 .dsf-foot-end { display: flex; align-items: center; gap: 10px; margin-top: 28px; }
+
+
+/* 贪吃鱼：可拖动像素按钮 + 展开小窗口（黑底白像素；展开动画同灵动岛选择框） */
+.dsf-game-fab {
+  position: fixed; left: 296px; top: calc(100vh - 74px); z-index: 900;
+  width: 56px; height: 56px; padding: 0; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  /* 背景/描边/阴影都跟随 DSH 当前主题的变量走，明暗主题自动适配。 */
+  border: 1px solid var(--dsw-alias-border-l2); border-radius: 16px;
+  background: var(--dsw-alias-bg-module-platform); cursor: grab; touch-action: none;
+  box-shadow: var(--dsw-elevation-prominent, 0 6px 20px rgba(0, 0, 0, .25));
+  transition: border-color .15s ease, background-color .15s ease, transform .15s ease;
+}
+@media (hover: hover) {
+  .dsf-game-fab:hover {
+    border-color: var(--dsw-alias-state-business-primary);
+    background: color-mix(in srgb, var(--dsw-alias-bg-module-platform) 82%, var(--dsw-alias-label-primary));
+    transform: translateY(-1px);
+  }
+}
+.dsf-game-fab:active { cursor: grabbing; }
+.dsf-game-fab:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }
+.dsf-game-fab img {
+  width: 44px; height: 44px; display: block; pointer-events: none;
+  image-rendering: pixelated; image-rendering: crisp-edges; -webkit-user-drag: none;
+}
+.dsf-game-panel {
+  position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 920;
+  visibility: hidden; opacity: 0; pointer-events: none; overflow: hidden;
+  box-sizing: border-box; border: 1px solid rgba(255, 255, 255, .14); border-radius: 16px;
+  background: #000; color: #fff;
+  font-family: "Courier New", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .45);
+}
+.dsf-game-inner { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; padding: 10px 12px 8px; opacity: 0; will-change: opacity, transform; }
+.dsf-game-head { flex: none; display: flex; align-items: baseline; gap: 10px; letter-spacing: 1px; }
+.dsf-game-title { font-size: 12px; font-weight: 700; letter-spacing: 2px; }
+.dsf-game-scores { margin-left: auto; display: inline-flex; gap: 12px; font-size: 11px; color: #9a9a9a; }
+.dsf-game-scores b { color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dsf-game-close {
+  flex: none; width: 22px; height: 22px; margin: -2px -4px 0 0; padding: 0;
+  border: none; border-radius: 11px; background: transparent;
+  color: #bdbdbd; font: inherit; font-size: 16px; line-height: 1; cursor: pointer;
+}
+@media (hover: hover) { .dsf-game-close:hover { background: rgba(255, 255, 255, .12); color: #fff; } }
+.dsf-game-close:focus-visible { outline: 1px solid #fff; outline-offset: 1px; }
+.dsf-game-stage { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; margin-top: 6px; overflow: hidden; }
+.dsf-game-board { position: relative; width: 100%; aspect-ratio: 200 / 130; border: 1px solid #2c2c2c; background: #000; }
+.dsf-game-canvas {
+  display: block; width: 100%; height: 100%;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  cursor: crosshair; touch-action: none;
+}
+.dsf-game-overlay {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; text-align: center; letter-spacing: 1px; background: rgba(0, 0, 0, .74); pointer-events: none;
+}
+.dsf-game-ov-big { font-size: 18px; font-weight: 700; letter-spacing: 4px; }
+.dsf-game-ov-small { max-width: 320px; padding: 0 12px; font-size: 11px; line-height: 1.8; color: #d6d6d6; }
+.dsf-game-ov-blink { font-size: 11px; color: #fff; animation: dsf-game-blink 1.1s steps(1) infinite; }
+@keyframes dsf-game-blink { 50% { opacity: .25; } }
+/* 每满一分钟冒出的随机台词气泡（白底黑字像素风，贴在鱼头上方/下方） */
+.dsf-game-quip {
+  position: absolute; z-index: 3; transform: translate(-50%, -100%);
+  max-width: 190px; padding: 4px 8px; border-radius: 8px;
+  background: #fff; color: #000; font-size: 11px; line-height: 1.5; font-weight: 500;
+  text-align: center; letter-spacing: .2px; pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .4);
+  animation: dsf-game-quip-in .16s ease-out;
+}
+.dsf-game-quip[data-side="below"] { transform: translate(-50%, 0); }
+.dsf-game-quip::after {
+  content: ''; position: absolute; left: 50%; bottom: -3px; width: 8px; height: 8px;
+  background: #fff; transform: translateX(-50%) rotate(45deg);
+}
+.dsf-game-quip[data-side="below"]::after { bottom: auto; top: -3px; }
+@keyframes dsf-game-quip-in { from { opacity: 0; } to { opacity: 1; } }
+.dsf-game-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: 11px; color: #8a8a8a; letter-spacing: .5px; }
+.dsf-game-reset {
+  font: inherit; font-size: 11px; color: #fff; background: #000; border: 1px solid #3a3a3a;
+  padding: 2px 8px; border-radius: 6px; cursor: pointer; letter-spacing: 1px;
+}
+@media (hover: hover) { .dsf-game-reset:hover { border-color: #fff; } }
+.dsf-game-reset:focus-visible { outline: 1px solid #fff; outline-offset: 1px; }
+
+/* 关于页：logo + 插件名 + 版本号居中；左下角 GitHub / npm 图标按钮。 */
+.dsf-about {
+  position: relative; flex: 1 1 auto;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 16px 0 60px; text-align: center;
+}
+.dsf-about-hero { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.dsf-about-logo {
+  width: 108px; height: 108px; border-radius: 30px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--dsf-md-surface-container);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 4px 12px rgba(0, 0, 0, .10);
+  color: var(--dsf-md-primary);
+}
+.dsf-about-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dsf-about-name { margin: 6px 0 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: .1px; }
+.dsf-about-version { margin: 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums; }
+.dsf-about-links { position: absolute; left: 0; bottom: 14px; display: flex; align-items: center; gap: 4px; }
+.dsf-about-link {
+  width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 20px; color: var(--dsw-alias-label-secondary); text-decoration: none;
+  transition: background-color .15s ease, color .15s ease;
+}
+@media (hover: hover) { .dsf-about-link:hover { background: color-mix(in srgb, var(--dsf-md-primary) 10%, transparent); color: var(--dsf-md-primary); } }
+.dsf-about-link:focus-visible { outline: 2px solid var(--dsf-md-primary); outline-offset: 2px; }
+.dsf-about-link svg { width: 22px; height: 22px; fill: currentColor; display: block; }
+
 @media (max-width: 720px) {
   .dsf-row { flex-direction: column; align-items: stretch; gap: 8px; }
   .dsf-modal { padding: 12px; }
-  .dsf-dialog { width: 100%; height: 100%; border-radius: 16px; }
+  .dsf-dialog { width: 100%; height: 100%; border-radius: 20px; }
   .dsf-dlg-head { padding: 16px 16px 0; }
-  .dsf-tabs { margin: 12px 16px 4px; max-width: calc(100% - 32px); }
-  .dsf-dlg-body { padding: 4px 16px 14px; }
-  .dsf-dlg-foot { padding: 10px 16px; flex-wrap: wrap; gap: 8px; }
+  .dsf-tabs { margin: 6px 10px 0; max-width: calc(100% - 20px); }
+  .dsf-dlg-body { padding: 6px 16px 12px; }
+  .dsf-dlg-body-about { padding: 0 16px; }
+  .dsf-dlg-foot { padding: 10px 12px 10px 16px; flex-wrap: wrap; gap: 8px; }
 }
 `
 
@@ -2229,6 +3445,7 @@ window.__ModuleLoader__.load({
       'tab.glass': '玻璃',
       'tab.bg': '背景',
       'tab.fish': '自定义鱼',
+      'tab.about': '关于',
       'dialog.close': '关闭',
       'dialog.tabs': '设置分类',
       'dialog.hint': '拖动滑杆时弹窗会变透明，只留下正在调的那一行，方便直接看页面效果；按 Esc 关闭。',
@@ -2248,7 +3465,13 @@ window.__ModuleLoader__.load({
       'row.egg.desc': '同一条鱼每连续吃 5 口，会冒出一句随机台词。',
       'sec.swim': '游动姿态与鱼群',
       'row.swim': '游动姿态',
-      'row.swim.desc': '横向分带把鱼身切成横条上下错动；纵向波浪是 VS Code 同款，把鱼身切成竖条；关闭后图片完全静止。',
+      'row.swim.desc': '横向分带把鱼身切成横条上下错动；纵向波浪是 VS Code 同款，把鱼身切成竖条；平移不左右翻转，保持同一朝向在页面里滑动；关闭后图片完全静止。',
+      'swim.slide': '平移',
+      'row.speed': '游动速度',
+      'row.speed.desc': '鱼的移动速度百分比（20–300%），100% 为默认；鱼群游动、冲刺、避让和追食饵会一起变快或变慢。',
+      'row.fps': '动画帧率',
+      'row.fps.desc': '0 为自动（主页 30fps、聊天页 25fps，卡顿自动降帧）；1–120 为固定上限帧率。越高越顺滑，显卡占用也越高。',
+      'fps.auto': '自动',
       'swim.band': '横向分带',
       'swim.wave': '纵向波浪（VS Code 同款）',
       'swim.off': '关闭效果',
@@ -2277,7 +3500,36 @@ window.__ModuleLoader__.load({
       'glassColor.pick': '选择液态玻璃颜色',
       'row.glassWidth': '玻璃宽度',
       'row.glassWidth.desc': '0% 与正文同宽，100% 铺满整个会话区；会避开右侧面板并始终跟着正文列，调窗口大小不会错位。',
+      'row.glassShadow': '边缘阴影',
+      'row.glassShadow.desc': '玻璃四周投影的强度：0 完全平贴，50 是默认，100 最重；只影响玻璃板本身。',
       'glass.hint': '玻璃只在聊天页显示；在空白主页打开本弹窗时看不到玻璃，去任意对话页再点 fish setting✨ 就能边调边看。',
+      'about.name': 'DeepSeek 鱼缸',
+      'about.logoAlt': 'DeepSeek 鱼缸 logo',
+      'about.github': 'GitHub 仓库',
+      'about.npm': 'npm 包',
+      'sec.archive': '存档',
+      'row.archive': '导入 / 导出',
+      'row.archive.desc': '把当前设置和已导入的图片（自定义鱼、背景图）打包成一个 JSON 存档；导入别人的存档会覆盖当前设置与图片库。存档带 schema 版本，以后插件升级也能兼容。',
+      'archive.export': '导出存档',
+      'archive.import': '导入存档',
+      'archive.exported': '已导出存档：{fish} 张自定义鱼、{bg} 张背景图。',
+      'archive.imported': '已导入：设置已应用，{fish} 张自定义鱼、{bg} 张背景图。',
+      'archive.confirm': '将导入「{name}」：设置 + {fish} 张自定义鱼 + {bg} 张背景图；会覆盖当前设置和图片库。',
+      'archive.confirmYes': '确认导入',
+      'archive.cancel': '取消',
+      'archive.exportFailed': '导出失败',
+      'archive.importFailed': '导入失败',
+      'game.title': '贪吃鱼',
+      'game.fabAria': '贪吃鱼（拖动可移动，点击开玩）',
+      'game.close': '关闭贪吃鱼',
+      'game.startBig': '贪吃鱼',
+      'game.startSmall': '点击画面：朝点击的方向游动；吃掉白点会变长，撞墙或撞到自己就结束',
+      'game.startBlink': '点击开始',
+      'game.overSmall': '得分 {score} · 最高 {best}；点击画面再来一局',
+      'game.overBlink': '点击重新开始',
+      'game.hint': '点击控制方向',
+      'game.cell': '格',
+      'game.reset': '重开 R',
       'sec.bg': '背景',
       'row.bg': '背景',
       'row.bg.desc': '铺满整个会话区域，空白主页与聊天页都生效；底部那条状态栏属于别的插件，壁纸不会画到它下面。',
@@ -2286,18 +3538,19 @@ window.__ModuleLoader__.load({
       'bg.gradient': '渐变水色',
       'bg.image': '自定义图片',
       'row.bgImage': '背景图片',
-      'row.bgImage.desc': '支持 PNG / JPG / WebP / GIF（取第一帧）。',
+      'row.bgImage.desc': '支持 PNG / JPG / WebP / GIF（取第一帧）；长边最多保留 2560px，铺满也不发糊。',
+      'bg.reimport': '这张背景图是旧版导入的，已被压到 192px，放大后会发糊；点「更换图片」重新选一张原图就能恢复清晰。',
       'bg.choose': '选择图片',
       'bg.change': '更换图片',
       'bg.remove': '移除',
       'row.bgFill': '填充模式',
-      'row.bgFill.desc': '图片如何铺满页面。',
-      'fill.cover': '覆盖',
-      'fill.contain': '适应',
-      'fill.repeat': '平铺',
-      'fill.stretch': '拉伸',
+      'row.bgFill.desc': '铺满裁剪：按比例放大盖满，裁掉多余；完整显示：整张图都在，空出的地方用水色渐变补齐；平铺：缩小后重复铺开；拉伸：强制拉满，可能变形。',
+      'fill.cover': '铺满裁剪',
+      'fill.contain': '完整显示',
+      'fill.repeat': '平铺重复',
+      'fill.stretch': '拉伸铺满',
       'row.bgOpacity': '背景不透明度',
-      'row.bgOpacity.desc': '0% 完全透明，100% 不透明。',
+      'row.bgOpacity.desc': '0% 完全透明，100% 不透明；渐变水色和自定义图片都生效。',
       'sec.fish': '自定义鱼',
       'sec.fish.sub': '用导入的图片替换鲸鱼造型。',
       'row.customFish': '使用自定义鱼',
@@ -2329,6 +3582,7 @@ window.__ModuleLoader__.load({
       'tab.glass': 'Glass',
       'tab.bg': 'Background',
       'tab.fish': 'Custom fish',
+      'tab.about': 'About',
       'dialog.close': 'Close',
       'dialog.tabs': 'Setting sections',
       'dialog.hint': 'While you drag a slider the dialog turns transparent and leaves only that row, so the page stays visible; Esc closes.',
@@ -2348,7 +3602,13 @@ window.__ModuleLoader__.load({
       'row.egg.desc': 'Every fifth bite by the same fish pops a random line.',
       'sec.swim': 'Swim motion and the school',
       'row.swim': 'Swim motion',
-      'row.swim.desc': 'Banded slices the body into horizontal strips that ripple; sliced is the VS Code-style vertical split; off keeps the image still.',
+      'row.swim.desc': 'Banded slices the body into horizontal strips that ripple; sliced is the VS Code-style vertical split; Slide keeps the facing fixed (no left/right mirroring) while the fish glides; off keeps the image still.',
+      'swim.slide': 'Slide',
+      'row.speed': 'Swim speed',
+      'row.speed.desc': 'Movement speed in percent (20–300%), 100% is the default; gliding, darts, avoidance and food chasing all speed up or slow down together.',
+      'row.fps': 'Animation frame rate',
+      'row.fps.desc': '0 = auto (30fps on the home page, 25fps in chat, drops on slow frames); 1–120 sets a fixed frame cap. Higher is smoother and uses more GPU.',
+      'fps.auto': 'Auto',
       'swim.band': 'Banded (horizontal)',
       'swim.wave': 'Sliced (VS Code style)',
       'swim.off': 'Off',
@@ -2377,7 +3637,36 @@ window.__ModuleLoader__.load({
       'glassColor.pick': 'Choose glass color',
       'row.glassWidth': 'Glass width',
       'row.glassWidth.desc': '0% matches the text column, 100% fills the conversation area; it follows the text column and stays clear of the right panel, so resizing keeps it aligned.',
+      'row.glassShadow': 'Edge shadow',
+      'row.glassShadow.desc': 'Shadow strength around the glass: 0 sits flat, 50 is the default, 100 is strongest; affects only the glass panel.',
       'glass.hint': 'The glass only shows on conversation pages; open fish setting✨ from a chat to preview it live.',
+      'about.name': 'DeepSeek fish tank',
+      'about.logoAlt': 'DeepSeek fish tank logo',
+      'about.github': 'GitHub repository',
+      'about.npm': 'npm package',
+      'sec.archive': 'Backup',
+      'row.archive': 'Import / Export',
+      'row.archive.desc': 'Pack the current settings and imported images (custom fish, background) into one JSON archive; importing someone else’s archive replaces your settings and image library. Archives carry a schema version so future plugin updates stay compatible.',
+      'archive.export': 'Export archive',
+      'archive.import': 'Import archive',
+      'archive.exported': 'Archive exported: {fish} custom fish, {bg} background image(s).',
+      'archive.imported': 'Imported: settings applied, {fish} custom fish, {bg} background image(s).',
+      'archive.confirm': 'Import “{name}”: settings + {fish} custom fish + {bg} background image(s). This replaces your current settings and image library.',
+      'archive.confirmYes': 'Import',
+      'archive.cancel': 'Cancel',
+      'archive.exportFailed': 'Export failed',
+      'archive.importFailed': 'Import failed',
+      'game.title': 'Fish Eater',
+      'game.fabAria': 'Fish Eater (drag to move, click to play)',
+      'game.close': 'Close Fish Eater',
+      'game.startBig': 'Fish Eater',
+      'game.startSmall': 'Click the screen to swim toward that direction; eat white dots to grow, hitting a wall or yourself ends the run',
+      'game.startBlink': 'Click to start',
+      'game.overSmall': 'Score {score} · Best {best}; click the screen to play again',
+      'game.overBlink': 'Click to restart',
+      'game.hint': 'Click to steer',
+      'game.cell': 'cell',
+      'game.reset': 'Restart R',
       'sec.bg': 'Background',
       'row.bg': 'Background',
       'row.bg.desc': 'Both the blank New Session page and chat pages get the background; pair it with the frosted glass below to keep text readable.',
@@ -2386,18 +3675,19 @@ window.__ModuleLoader__.load({
       'bg.gradient': 'Water gradient',
       'bg.image': 'Custom image',
       'row.bgImage': 'Background image',
-      'row.bgImage.desc': 'PNG / JPG / WebP / GIF (first frame).',
+      'row.bgImage.desc': 'PNG / JPG / WebP / GIF (first frame); keeps up to 2560px on the long edge so it stays sharp when stretched.',
+      'bg.reimport': 'This background was imported by an older build and downscaled to 192px, so it looks blurry; choose the image again to restore full sharpness.',
       'bg.choose': 'Choose image',
       'bg.change': 'Change image',
       'bg.remove': 'Remove',
       'row.bgFill': 'Fill mode',
-      'row.bgFill.desc': 'How the image covers the page.',
+      'row.bgFill.desc': 'Cover: scale to fill and crop; Contain: show the whole image and pad the rest with the water gradient; Tile: shrink and repeat; Stretch: fill and distort.',
       'fill.cover': 'Cover',
       'fill.contain': 'Contain',
-      'fill.repeat': 'Repeat',
+      'fill.repeat': 'Tile',
       'fill.stretch': 'Stretch',
       'row.bgOpacity': 'Background opacity',
-      'row.bgOpacity.desc': '0% is invisible, 100% is opaque.',
+      'row.bgOpacity.desc': '0% is invisible, 100% is opaque; applies to the gradient and to your image.',
       'sec.fish': 'Custom fish',
       'sec.fish.sub': 'Replace the whale shape with your own images.',
       'row.customFish': 'Use custom fish',
@@ -2489,6 +3779,14 @@ window.__ModuleLoader__.load({
           order: 70,
           locale: NS,
         }, (props) => h(SettingsDialog, { ...props, t })))
+
+        // 贪吃鱼：可拖动像素按钮 + 展开小窗口（浮在页面上、在设置弹窗之下）。
+        ctx.slots.inject('shell.overlay', () => ctx.slots.register({
+          name: 'shell.overlay',
+          id: 'dsh-deepseekfish-game',
+          order: 60,
+          locale: NS,
+        }, (props) => h(FishGameLayer, { ...props, t })))
 
         // 兜底：若宿主仍把主面板切到 fish-setting（例如别处调用 selectPanel），
         // 立刻切回会话并打开弹窗，避免空白主面板。
